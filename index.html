@@ -10,12 +10,33 @@
 <label>Pin fail（次）<input id="pin-count" type="number" min="0" step="1" inputmode="numeric" placeholder="未填"></label>
 <output id="rate-preview" aria-live="polite"></output></fieldset><fieldset id="ports"><legend>測試 Port（可複選）</legend></fieldset><label class="notes-label">測試內容與觀察<textarea id="notes" maxlength="2000" rows="4" placeholder="例如 LEG、韌體版本、異常發生在第幾次"></textarea></label><footer><button type="button" id="cancel">取消</button><button class="add">套用至草稿</button></footer></form></dialog><script>
 const q=s=>document.querySelector(s), el=t=>document.createElement(t);
-const fields=['測試日期','# 版號','DDR5','eMMC','U-Boot speed (MHz)','Linux speed (MHz)','Run trials','Test result','Relay board (Y/N)'];
+const fields=['測試日期','版號','DDR5','eMMC','U-Boot speed (MHz)','Linux speed (MHz)','Run trials','Test result','Relay board (Y/N)'];
 const ports=['P1 · 1G','P2 · 1G','P3 · 2.5G','P4 · 2.5G'];
 const choices={8:['','Y','N']};
 const inputs=fields.map((name,i)=>{if(i===7)return null;let label=el('label'),input=el(choices[i]?'select':'input');label.textContent=name;if(choices[i])choices[i].forEach(v=>input.add(new Option(v,v)));else{input.type=i===0?'date':i>=4?'number':'text';if(i>=4){input.min=i===6?0:0.001;input.step=i===6?1:'any'}}input.required=(i===0||i===1);label.append(input);q('#fields').append(label);return input});
+const stageLabel = el('label');
+stageLabel.textContent = 'STAGE';
+const stageInput = el('input');
+stageInput.placeholder = '例如 EVT3';
+stageLabel.append(stageInput);
+inputs[1].parentElement.before(stageLabel);
+
+function boardInfo(row) {
+  const board = String(row.values[1] ?? '').trim();
+  if (typeof row.stage === 'string') return {stage: row.stage, board};
+  const legacy = board.match(/^((?:EVT|DVT|PVT|MP)(?:\d+(?:\.\d+)?)?)\s*(#.+)$/i);
+  return legacy ? {stage: legacy[1].toUpperCase(), board: legacy[2]} : {stage: '', board};
+}
 const checks=ports.map(name=>{let label=el('label'),input=el('input');input.type='checkbox';label.append(input,name);q('#ports').append(label);return input});
-const columnNames = [...fields.slice(0,8), 'Fail rate', fields[8], ...ports];
+const tableColumns = [
+  [fields[0], row => row.values[0]],
+  ['STAGE', row => boardInfo(row).stage],
+  [fields[1], row => boardInfo(row).board],
+  ...fields.slice(2,8).map((name, i) => [name, row => row.values[i + 2]]),
+  ['Fail rate', row => failRate(failureCounts(row), row.values[6])],
+  [fields[8], row => row.values[8]],
+  ...ports.map((name, i) => [name, row => row.ports[i] ? '已勾選' : '未勾選'])
+];
 const filterControls = [];
 let optionsForRows;
 function addFilter(cell, name, read, placeholder = '全部') {
@@ -25,18 +46,15 @@ function addFilter(cell, name, read, placeholder = '全部') {
   filterControls.push({control, read, placeholder});
   control.addEventListener('change', draw);
 }
-columnNames.forEach((name, index) => {
+tableColumns.forEach(([name, read]) => {
   const head = el('th');
   head.scope = 'col';
   head.textContent = name;
   q('#heads').append(head);
   const cell = el('td');
   q('#filters').append(cell);
-  if (index < 8) addFilter(cell, name, row => String(row.values[index] ?? '') || '—');
-  else if (index === 8) addFilter(cell, name, row => failRate(failureCounts(row), row.values[6]));
-  else if (index === 9) addFilter(cell, name, row => row.values[8] || '—');
-  else addFilter(cell, name, row => row.ports[index - 10] ? '已勾選' : '未勾選');
-  if (index === 7) {
+  addFilter(cell, name, row => String(read(row) ?? '') || '—');
+  if (name === fields[7]) {
     const counts = el('div');
     counts.className = 'filter-counts';
     cell.append(counts);
@@ -122,8 +140,8 @@ function validateCounts() {
 }
 for (const input of [inputs[6], consoleInput, pinInput]) input.addEventListener('input', validateCounts);
 function draw(){const visible = matchingRows();
-let body=q('tbody');body.replaceChildren();if(!visible.length){let cell=body.insertRow().insertCell();cell.colSpan=14;cell.className='empty';cell.textContent=rows.length ? '沒有符合篩選條件的紀錄。' : '尚無已發布的測試紀錄。'}
-visible.sort((a,b)=>b.values[0].localeCompare(a.values[0])).forEach(r=>{let tr=body.insertRow();r.values.forEach((v,i)=>{let cell=tr.insertCell();if(i===1 && manager){let button=el('button');button.textContent=v;button.onclick=()=>openRow(r);cell.append(button)}else cell.textContent=v||'—';if(i===7){
+let body=q('tbody');body.replaceChildren();if(!visible.length){let cell=body.insertRow().insertCell();cell.colSpan=tableColumns.length;cell.className='empty';cell.textContent=rows.length ? '沒有符合篩選條件的紀錄。' : '尚無已發布的測試紀錄。'}
+visible.sort((a,b)=>b.values[0].localeCompare(a.values[0])).forEach(r=>{let tr=body.insertRow();const identity=boardInfo(r);r.values.forEach((v,i)=>{if(i===1){tr.insertCell().textContent=identity.stage||'—';v=identity.board;}let cell=tr.insertCell();if(i===1 && manager){let button=el('button');button.textContent=v;button.onclick=()=>openRow(r);cell.append(button)}else cell.textContent=v||'—';if(i===7){
   const counts = failureCounts(r);
   cell.className = 'result-counts ' + (v.includes('fail') ? 'fail' : v==='Pass' ? 'pass' : '');
   cell.textContent = counts ? 'Console fail：' + counts[0] + ' 次\nPin fail：' + counts[1] + ' 次' : v || '—';
@@ -133,19 +151,19 @@ visible.sort((a,b)=>b.values[0].localeCompare(a.values[0])).forEach(r=>{let tr=b
 }});r.ports.forEach(on=>{let td=tr.insertCell();td.textContent=on?'✓':'—';td.className=on?'port':''});
   if (r.notes) {
     const detail = body.insertRow().insertCell();
-    detail.colSpan = 14;
+    detail.colSpan = tableColumns.length;
     detail.className = 'run-notes';
     const label = el('strong');
     label.textContent = '測試內容　';
     detail.append(label, document.createTextNode(r.notes));
   }
 })}
-function openRow(r){editing=r?.id??null;q('form').reset();q('#title').textContent=r?'編輯測試':'新增測試';inputs[0].value=new Date().toLocaleDateString('sv-SE');inputs[8].value=''; q('#notes').value=r?.notes??'';if(r){inputs.forEach((v,i)=>{if(v)v.value=r.values[i]??'';});checks.forEach((v,i)=>v.checked=r.ports[i])}const counts=failureCounts(r);consoleInput.value=counts?.[0]??'';pinInput.value=counts?.[1]??'';validateCounts();q('dialog').showModal()}
+function openRow(r){editing=r?.id??null;q('form').reset();q('#title').textContent=r?'編輯測試':'新增測試';inputs[0].value=new Date().toLocaleDateString('sv-SE');inputs[8].value=''; q('#notes').value=r?.notes??'';if(r){inputs.forEach((v,i)=>{if(v)v.value=r.values[i]??'';});const identity=boardInfo(r);stageInput.value=identity.stage;inputs[1].value=identity.board;checks.forEach((v,i)=>v.checked=r.ports[i])}const counts=failureCounts(r);consoleInput.value=counts?.[0]??'';pinInput.value=counts?.[1]??'';validateCounts();q('dialog').showModal()}
 q('#add').onclick=()=>openRow();q('#cancel').onclick=()=>q('dialog').close();q('form').onsubmit=e=>{e.preventDefault();validateCounts();if(!q('form').reportValidity())return;
 const counts = formCounts();
 const previous = rows.find(r=>r.id===editing);
 const result = counts ? countedResult(counts) : previous && !failureCounts(previous) ? previous.values[7] : '進行中';
-let row={id:editing??crypto.randomUUID(),...previous,consoleFails:counts?.[0]??null,pinFails:counts?.[1]??null,values:inputs.map(input=>input ? input.value.trim() : result),ports:checks.map(i=>i.checked),notes:q("#notes").value.trim()};let updated=editing?rows.map(r=>r.id===editing?row:r):[row,...rows];let json=JSON.stringify(updated,null,2); const area=document.querySelector('#output');area.value=json;area.hidden=false;area.select();q('dialog').close();rows=updated;draw();document.querySelector('#publish').hidden=false;feedback.textContent='已更新本頁草稿，請完成下方發布步驟。';};
+let row={id:editing??crypto.randomUUID(),...previous,stage:stageInput.value.trim().toUpperCase(),consoleFails:counts?.[0]??null,pinFails:counts?.[1]??null,values:inputs.map(input=>input ? input.value.trim() : result),ports:checks.map(i=>i.checked),notes:q("#notes").value.trim()};let updated=editing?rows.map(r=>r.id===editing?row:r):[row,...rows];let json=JSON.stringify(updated,null,2); const area=document.querySelector('#output');area.value=json;area.hidden=false;area.select();q('dialog').close();rows=updated;draw();document.querySelector('#publish').hidden=false;feedback.textContent='已更新本頁草稿，請完成下方發布步驟。';};
 async function start(){
 try{const resp=await fetch('records.json',{cache:'no-store'});if(!resp.ok)throw Error();rows=await resp.json();draw();
 if(manager){q('#add').hidden=false;q('small').textContent='管理草稿：完成後複製完整 JSON，貼入 GitHub 資料檔並提交即可發布。';}}
