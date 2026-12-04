@@ -1,15 +1,40 @@
 [
   {
-    "id": "cbcd34c9-47a5-475e-bf17-8d706a527959",
+    "id": "17475d9d-2cf3-460f-bb47-00c330ff44f7",
+    "consoleFails": 25,
+    "pinFails": 19,
     "values": [
-      "2026-12-01",
+      "2026-12-04",
+      "EVT3 #237",
+      "",
+      "4GB",
+      "52",
+      "200",
+      "314",
+      "Console check fail + Pin fail",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "notes": "33 ohm -> 0 ohm"
+  },
+  {
+    "id": "fb8c446e-5fbb-42ec-b313-6ab681abe118",
+    "consoleFails": 42,
+    "pinFails": 33,
+    "values": [
+      "2026-12-03",
       "EVT3 #237",
       "",
       "4GB",
       "200",
       "200",
-      "90",
-      "Console check fail",
+      "139",
+      "Console check fail + Pin fail",
       "N"
     ],
     "ports": [
@@ -19,6 +44,52 @@
       false
     ],
     "notes": ""
+  },
+  {
+    "id": "4f6cbb37-53fb-4d30-9c06-fdc27b0c9f54",
+    "consoleFails": 16,
+    "pinFails": 10,
+    "values": [
+      "2026-12-04",
+      "EVT3 #237",
+      "",
+      "4GB",
+      "52",
+      "200",
+      "396",
+      "Console check fail + Pin fail",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "notes": "33 ohm -> 0 ohm"
+  },
+  {
+    "id": "cbcd34c9-47a5-475e-bf17-8d706a527959",
+    "values": [
+      "2026-12-01",
+      "EVT3 #237",
+      "",
+      "4GB",
+      "200",
+      "200",
+      "90",
+      "Console check fail + Pin fail",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "notes": "",
+    "consoleFails": 89,
+    "pinFails": 89
   },
   {
     "id": "69cdf31d-8486-4c75-9765-c4773327b9f6",
