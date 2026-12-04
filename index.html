@@ -3,7 +3,8 @@
 *{box-sizing:border-box}body{margin:0;background:#edf2f4;color:#17323c;font:16px Inter,"Microsoft JhengHei",sans-serif}header{background:#122e39;color:#fff;padding:20px 5vw;display:flex;align-items:center;gap:16px}header b{background:#baf078;color:#123027;padding:6px 10px;border-radius:5px}main{max-width:1600px;margin:auto;padding:40px 4vw}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:0}h1 span{font-size:.55em;color:#516872}section{margin-top:26px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,article,dialog{background:white;border:1px solid #cbd8da;border-radius:12px}.card{padding:20px;border-top:4px solid #487689}.card:nth-child(2){border-top-color:#719f45}.card:nth-child(n+3){border-top-color:#d49b53}.card strong{display:block;font:600 36px monospace;margin-top:12px}article{margin-top:28px;overflow:hidden}.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px}h2{margin:0;font-size:21px}button,input,select{font:inherit;border-radius:6px;border:1px solid #a9b9bc;padding:9px}button{cursor:pointer;background:#fff;color:#17323c}.add{background:#c4ef8e;font-weight:bold}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{font-size:14px;padding:14px 10px;text-align:left;border-top:1px solid #d8e2e4}th{background:#f4f7f7;color:#506570}td.empty{text-align:center;padding:54px;color:#5d7278}.port{color:#397334;font-weight:bold}.fail{color:#a04421}.pass{color:#357338}dialog{width:min(580px,96vw);padding:24px;color:inherit}dialog::backdrop{background:#122e3980}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}.grid label{display:grid;gap:5px;font-size:14px}input,select{min-width:0;background:white}fieldset{border:1px solid #cbd8da;border-radius:6px;display:flex;flex-wrap:wrap;gap:14px}footer{padding:18px 0 0;justify-content:flex-end}small{display:block;margin-top:14px;color:#516872}@media(max-width:700px){main{padding:24px 12px}.stats{grid-template-columns:1fr 1fr}.card{padding:12px}.grid{gap:8px}}
 .actions{display:flex;flex-wrap:wrap;gap:8px}.notes-label{display:grid;gap:6px;margin-top:16px}.notes-label textarea,#output{font:inherit;border:1px solid #a9b9bc;border-radius:6px;padding:8px;width:100%;resize:vertical}.run-notes{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70vw;padding:10px 16px;background:#f6f9f8}.run-notes strong{color:#40646d}#publish{padding:18px;background:white;border-radius:10px}#output{margin:12px 0}#feedback:empty{display:none}
 .failure-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.failure-counts label{display:grid;gap:4px}.failure-counts output{grid-column:1/-1}.result-counts{white-space:pre-line}.rate{font-variant-numeric:tabular-nums}
-</style><header><b>XER2</b> 硬體驗證工作台</header><main><h1>Power Cycle <span>測試看板</span></h1><section class="stats"></section><article><div class="bar"><h2>測試紀錄</h2><div class="actions"><button id="share" type="button">複製看板連結</button><button id="add" class="add" hidden>新增測試</button></div></div><div class="scroll"><table><thead><tr id="heads"></tr></thead><tbody></tbody></table></div></article><small>公開唯讀看板。</small><p id="feedback" role="status" aria-live="polite"></p><section id="publish" hidden><h2>發布更新</h2><p>先複製草稿，再用有寫入權限的 GitHub 帳號開啟資料檔。全選並貼上，按「Commit changes」提交。發布完成後，同事重新整理原連結即可看到更新。</p><button id="copy" type="button">複製完整草稿</button> <textarea id="output" hidden readonly style="width:100%" rows="6" aria-label="待發布資料"></textarea> <a target="_blank" rel="noopener" href="https://github.com/Beidandow/xer2-power-cycle/edit/main/records.json">開啟 GitHub 資料檔</a></section></main>
+.filter-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 18px 14px}.filter-bar input{max-width:100%}.filter-bar output{color:#506570}.column-filters td{vertical-align:top;padding:6px 8px;background:#f4f7f7}.column-filters select{display:block;width:100%;min-width:5rem;max-width:13rem;padding:5px;font-size:14px}.filter-counts{display:flex;gap:4px;margin-top:4px}.filter-counts select{width:auto;min-width:4rem}
+</style><header><b>XER2</b> 硬體驗證工作台</header><main><h1>Power Cycle <span>測試看板</span></h1><section class="stats"></section><article><div class="bar"><h2>測試紀錄</h2><div class="actions"><button id="share" type="button">複製看板連結</button><button id="add" class="add" hidden>新增測試</button></div></div><div class="filter-bar"><label>測試內容 <input id="note-query" type="search" placeholder="搜尋備註"></label><button id="clear-filters" type="button" disabled>清除篩選</button><output id="match-count" aria-live="polite"></output></div><div class="scroll"><table><thead><tr id="heads"></tr><tr class="column-filters" id="filters"></tr></thead><tbody></tbody></table></div></article><small>公開唯讀看板。</small><p id="feedback" role="status" aria-live="polite"></p><section id="publish" hidden><h2>發布更新</h2><p>先複製草稿，再用有寫入權限的 GitHub 帳號開啟資料檔。全選並貼上，按「Commit changes」提交。發布完成後，同事重新整理原連結即可看到更新。</p><button id="copy" type="button">複製完整草稿</button> <textarea id="output" hidden readonly style="width:100%" rows="6" aria-label="待發布資料"></textarea> <a target="_blank" rel="noopener" href="https://github.com/Beidandow/xer2-power-cycle/edit/main/records.json">開啟 GitHub 資料檔</a></section></main>
 <dialog><form><h2 id="title"></h2><div class="grid" id="fields"></div><fieldset class="failure-counts"><legend>Test result</legend>
 <label>Console fail（次）<input id="console-count" type="number" min="0" step="1" inputmode="numeric" placeholder="未填"></label>
 <label>Pin fail（次）<input id="pin-count" type="number" min="0" step="1" inputmode="numeric" placeholder="未填"></label>
@@ -14,7 +15,65 @@ const ports=['P1 · 1G','P2 · 1G','P3 · 2.5G','P4 · 2.5G'];
 const choices={8:['','Y','N']};
 const inputs=fields.map((name,i)=>{if(i===7)return null;let label=el('label'),input=el(choices[i]?'select':'input');label.textContent=name;if(choices[i])choices[i].forEach(v=>input.add(new Option(v,v)));else{input.type=i===0?'date':i>=4?'number':'text';if(i>=4){input.min=i===6?0:0.001;input.step=i===6?1:'any'}}input.required=(i===0||i===1);label.append(input);q('#fields').append(label);return input});
 const checks=ports.map(name=>{let label=el('label'),input=el('input');input.type='checkbox';label.append(input,name);q('#ports').append(label);return input});
-[...fields.slice(0,8),'Fail rate',fields[8],...ports].forEach(name=>{let th=el('th');th.textContent=name;q('#heads').append(th)});
+const columnNames = [...fields.slice(0,8), 'Fail rate', fields[8], ...ports];
+const filterControls = [];
+let optionsForRows;
+function addFilter(cell, name, read, placeholder = '全部') {
+  const control = el('select');
+  control.setAttribute('aria-label', '篩選 ' + name);
+  cell.append(control);
+  filterControls.push({control, read, placeholder});
+  control.addEventListener('change', draw);
+}
+columnNames.forEach((name, index) => {
+  const head = el('th');
+  head.scope = 'col';
+  head.textContent = name;
+  q('#heads').append(head);
+  const cell = el('td');
+  q('#filters').append(cell);
+  if (index < 8) addFilter(cell, name, row => String(row.values[index] ?? '') || '—');
+  else if (index === 8) addFilter(cell, name, row => failRate(failureCounts(row), row.values[6]));
+  else if (index === 9) addFilter(cell, name, row => row.values[8] || '—');
+  else addFilter(cell, name, row => row.ports[index - 10] ? '已勾選' : '未勾選');
+  if (index === 7) {
+    const counts = el('div');
+    counts.className = 'filter-counts';
+    cell.append(counts);
+    ['Console', 'Pin'].forEach((type, i) => {
+      addFilter(counts, type + ' fail 次數', row => String(failureCounts(row)?.[i] ?? '未填'), type + ' 次數');
+    });
+  }
+});
+function updateFilterOptions() {
+  if (optionsForRows === rows) return;
+  optionsForRows = rows;
+  for (const {control, read, placeholder} of filterControls) {
+    const selected = control.value;
+    const values = [...new Set(rows.map(read))].sort((a,b) => a.localeCompare(b,'zh-Hant',{numeric:true}));
+    control.replaceChildren(new Option(placeholder,''));
+    for (const value of values) control.add(new Option(value,value));
+    if (values.includes(selected)) control.value = selected;
+  }
+}
+function matchingRows() {
+  updateFilterOptions();
+  const active = filterControls.filter(({control}) => control.value !== '');
+  const query = q('#note-query').value.trim().toLowerCase();
+  const filtered = rows.filter(row =>
+    active.every(({control,read}) => read(row) === control.value) &&
+    (!query || (row.notes || '').toLowerCase().includes(query))
+  );
+  q('#match-count').textContent = '顯示 ' + filtered.length + ' / ' + rows.length + ' 筆';
+  q('#clear-filters').disabled = !active.length && !query;
+  return filtered;
+}
+q('#note-query').addEventListener('input',draw);
+q('#clear-filters').onclick = () => {
+  for (const {control} of filterControls) control.value = '';
+  q('#note-query').value = '';
+  draw();
+};
 let rows=[],editing=null;
 const feedback = q('#feedback');
 async function copyText(text, message) {
@@ -62,9 +121,9 @@ function validateCounts() {
   q('#rate-preview').textContent = 'Fail rate　' + (valid ? failRate(formCounts(), total) : '—');
 }
 for (const input of [inputs[6], consoleInput, pinInput]) input.addEventListener('input', validateCounts);
-function draw(){let stats=q('.stats');stats.replaceChildren();let totals=[rows.length,rows.reduce((n,r)=>n+Number(r.values[6]),0),rows.filter(r=>r.values[7].includes('Console')).length,rows.filter(r=>r.values[7].toLowerCase().includes('pin fail')).length];['測試紀錄數','累計 Trials','Console check fail 紀錄','Pin fail 紀錄'].forEach((name,i)=>{let box=el('div'),value=el('strong');box.className='card';value.textContent=totals[i].toLocaleString();box.append(name,value);stats.append(box)});
-let body=q('tbody');body.replaceChildren();if(!rows.length){let cell=body.insertRow().insertCell();cell.colSpan=14;cell.className='empty';cell.textContent='尚無已發布的測試紀錄。'}
-[...rows].sort((a,b)=>b.values[0].localeCompare(a.values[0])).forEach(r=>{let tr=body.insertRow();r.values.forEach((v,i)=>{let cell=tr.insertCell();if(i===1 && manager){let button=el('button');button.textContent=v;button.onclick=()=>openRow(r);cell.append(button)}else cell.textContent=v||'—';if(i===7){
+function draw(){const visible = matchingRows();let stats=q('.stats');stats.replaceChildren();let totals=[visible.length,visible.reduce((n,r)=>n+Number(r.values[6]),0),visible.filter(r=>r.values[7].includes('Console')).length,visible.filter(r=>r.values[7].toLowerCase().includes('pin fail')).length];['測試紀錄數','累計 Trials','Console check fail 紀錄','Pin fail 紀錄'].forEach((name,i)=>{let box=el('div'),value=el('strong');box.className='card';value.textContent=totals[i].toLocaleString();box.append(name,value);stats.append(box)});
+let body=q('tbody');body.replaceChildren();if(!visible.length){let cell=body.insertRow().insertCell();cell.colSpan=14;cell.className='empty';cell.textContent=rows.length ? '沒有符合篩選條件的紀錄。' : '尚無已發布的測試紀錄。'}
+visible.sort((a,b)=>b.values[0].localeCompare(a.values[0])).forEach(r=>{let tr=body.insertRow();r.values.forEach((v,i)=>{let cell=tr.insertCell();if(i===1 && manager){let button=el('button');button.textContent=v;button.onclick=()=>openRow(r);cell.append(button)}else cell.textContent=v||'—';if(i===7){
   const counts = failureCounts(r);
   cell.className = 'result-counts ' + (v.includes('fail') ? 'fail' : v==='Pass' ? 'pass' : '');
   cell.textContent = counts ? 'Console fail：' + counts[0] + ' 次\nPin fail：' + counts[1] + ' 次' : v || '—';
