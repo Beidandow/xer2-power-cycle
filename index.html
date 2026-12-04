@@ -10,14 +10,14 @@
 <label>Pin fail（次）<input id="pin-count" type="number" min="0" step="1" inputmode="numeric" placeholder="未填"></label>
 <output id="rate-preview" aria-live="polite"></output></fieldset><fieldset id="ports"><legend>測試 Port（可複選）</legend></fieldset><label class="notes-label">測試內容與觀察<textarea id="notes" maxlength="2000" rows="4" placeholder="例如 LEG、韌體版本、異常發生在第幾次"></textarea></label><footer><button type="button" id="cancel">取消</button><button class="add">套用至草稿</button></footer></form></dialog><script>
 const q=s=>document.querySelector(s), el=t=>document.createElement(t);
-const fields=['測試日期','版號','DDR5','eMMC','U-Boot speed (MHz)','Linux speed (MHz)','Run trials','Test result','Relay board (Y/N)'];
+const fields=['測試日期','版號','eMMC','U-Boot speed (MHz)','Linux speed (MHz)','Run trials','Test result','Relay board (Y/N)'];
 const ports=['P1 · 1G','P2 · 1G','P3 · 2.5G','P4 · 2.5G'];
 const choices={8:['','Y','N']};
 const inputs=fields.map((name,i)=>{if(i===7)return null;let label=el('label'),input=el(choices[i]?'select':'input');label.textContent=name;if(choices[i])choices[i].forEach(v=>input.add(new Option(v,v)));else{input.type=i===0?'date':i>=4?'number':'text';if(i>=4){input.min=i===6?0:0.001;input.step=i===6?1:'any'}}input.required=(i===0||i===1);label.append(input);q('#fields').append(label);return input});
 const stageLabel = el('label');
 stageLabel.textContent = 'STAGE';
 const stageInput = el('input');
-stageInput.placeholder = '例如 EVT3';
+stageInput.placeholder = '如 EVT3';
 stageLabel.append(stageInput);
 inputs[1].parentElement.before(stageLabel);
 
