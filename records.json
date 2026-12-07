@@ -14,6 +14,19 @@
     "notes": ""
   },
   {
+    "id": "db212dc6-9020-4461-8adf-3e56dfbd0544",
+    "stage": "EVT3",
+    "fw": "261203_0853",
+    "consoleFails": 2,
+    "pinFails": 0,
+    "values": [
+      "2026-12-07", "#237", "", "4GB",
+      "52", "200", "80", "Pass", "N"
+    ],
+    "ports": [false, false, true, false],
+    "notes": ""
+  },
+  {
     "id": "aa822d89-ebe8-4118-9b63-0dbe46cdfb73",
     "stage": "EVT3",
     "fw": "261201_0712",
