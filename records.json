@@ -1,6 +1,19 @@
 
 [
   {
+    "id": "f6b2e719-8c43-4d21-a705-9e3f624b108d",
+    "stage": "EVT3",
+    "fw": "261207_1025",
+    "consoleFails": 0,
+    "pinFails": 0,
+    "values": [
+      "2026-12-07", "#237", "", "4GB",
+      "52", "200", "", "Pass", "N"
+    ],
+    "ports": [false, false, true, false],
+    "notes": ""
+  },
+  {
     "id": "aa822d89-ebe8-4118-9b63-0dbe46cdfb73",
     "stage": "EVT3",
     "fw": "261201_0712",
@@ -44,7 +57,7 @@
   {
     "id": "4f6cbb37-53fb-4d30-9c06-fdc27b0c9f54",
     "stage": "EVT3",
-    "fw": "",
+    "fw": "261201_0712",
     "consoleFails": 16,
     "pinFails": 10,
     "values": [
@@ -72,7 +85,7 @@
   {
     "id": "69cdf31d-8486-4c75-9765-c4773327b9f6",
     "stage": "EVT1",
-    "fw": "",
+    "fw": "261201_0712",
     "consoleFails": 0,
     "pinFails": 0,
     "values": [
@@ -85,7 +98,7 @@
   {
     "id": "95cc27d0-17cd-4947-a7b9-281e2c65e20c",
     "stage": "EVT2",
-    "fw": "",
+    "fw": "261201_0712",
     "consoleFails": 0,
     "pinFails": 0,
     "values": [
@@ -98,7 +111,7 @@
   {
     "id": "fa62c7ed-c40f-4eb8-9a8b-83a2d2a100d0",
     "stage": "EVT2",
-    "fw": "",
+    "fw": "261201_0712",
     "consoleFails": 0,
     "pinFails": 0,
     "values": [
@@ -111,7 +124,7 @@
   {
     "id": "18939391-3323-4bf3-a868-d179f215c4a1",
     "stage": "EVT1",
-    "fw": "",
+    "fw": "261201_0712",
     "consoleFails": 0,
     "pinFails": 0,
     "values": [
