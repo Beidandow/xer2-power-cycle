@@ -1,79 +1,3 @@
-
-
-貼上的文字 (1)(2).txt
-文件
-給我兩份 讓我去複製貼上在github commit
-
-
-已完成兩份完整檔案，可直接覆蓋 GitHub 原始內容，不需要逐段修改程式碼。
-
-1. 完整檔案
-index.html
-
-新增 FW 顯示、輸入、編輯及篩選功能
-下載完整 HTML
-
-records.json
-
-保留原有 9 筆測試紀錄，新增 fw 屬性
-下載完整 JSON
-
-2. 更新方式
-下載上述兩份檔案。
-
-使用 VS Code 開啟檔案。
-
-按 Ctrl+A、Ctrl+C 複製完整內容。
-
-點擊對應的 GitHub 編輯按鈕。
-
-按 Ctrl+A、Ctrl+V 覆蓋原始內容。
-
-點擊 Commit changes。
-
-兩份檔案皆提交後，等待 GitHub Pages 部署成功，再重新整理看板。
-
-3. 更新後的欄位預覽
-XER2 Power Cycle 測試看板
-EVT3	#237	—	4GB	52	200	147	0	0	0.00%
-EVT3	#237	—	4GB	52	200	314	25	19	7.96%
-EVT3	#237	—	4GB	200	200	139	42	33	30.22%
-新增／編輯測試介面預覽
-
-STAGE
-EVT3
-版號
-#237
-FW（新增）
-Firmware Version
-eMMC
-4GB
-介面示意，並非正式網站。
-4. 修改確認
-FW 位於版號與 eMMC 之間。
-
-FW 支援獨立篩選、新增及編輯。
-
-保留原始 9 筆測試資料。
-
-保留既有管理模式 ?manage。
-
-保留 Fail rate 自動計算功能。
-
-不改動 values 陣列索引，避免欄位再次錯位。
-
-驗證狀態： JavaScript 語法及 JSON 格式均已通過檢查。FW 初始值均保留空白，尚未實際部署至 GitHub 或進行線上操作測試。
-
-
-index.html
-HTML
-
-records.json
-程式碼
-
-
-
-
 [
   {
     "id": "aa822d89-ebe8-4118-9b63-0dbe46cdfb73",
@@ -170,8 +94,118 @@ records.json
       true,
       false
     ],
-
-
-
-
-0
+    "notes": "33 ohm -> 0 ohm"
+  },
+  {
+    "id": "cbcd34c9-47a5-475e-bf17-8d706a527959",
+    "fw": "",
+    "consoleFails": 89,
+    "pinFails": 89,
+    "values": [
+      "2026-12-01",
+      "EVT3 #237",
+      "",
+      "4GB",
+      "200",
+      "200",
+      "90",
+      "Console check fail + Pin fail",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "notes": ""
+  },
+  {
+    "id": "69cdf31d-8486-4c75-9765-c4773327b9f6",
+    "fw": "",
+    "values": [
+      "2026-12-01",
+      "EVT1 #36",
+      "",
+      "4GB",
+      "200",
+      "200",
+      "2090",
+      "Pass",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "notes": ""
+  },
+  {
+    "id": "95cc27d0-17cd-4947-a7b9-281e2c65e20c",
+    "fw": "",
+    "values": [
+      "2026-11-27",
+      "EVT2 #217",
+      "",
+      "64GB",
+      "200",
+      "200",
+      "517",
+      "Pass",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "notes": ""
+  },
+  {
+    "id": "fa62c7ed-c40f-4eb8-9a8b-83a2d2a100d0",
+    "fw": "",
+    "values": [
+      "2026-11-25",
+      "EVT2 #217",
+      "",
+      "64GB",
+      "200",
+      "200",
+      "226",
+      "Pass",
+      "Y"
+    ],
+    "ports": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "notes": ""
+  },
+  {
+    "id": "18939391-3323-4bf3-a868-d179f215c4a1",
+    "fw": "",
+    "values": [
+      "2026-11-24",
+      "EVT1 #36",
+      "",
+      "4GB",
+      "52",
+      "200",
+      "409",
+      "Pass",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "notes": ""
+  }
+]
