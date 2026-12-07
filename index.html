@@ -1,14 +1,15 @@
-<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>XER2 Power Cycle 測試看板</title>
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="maintenance-api" content=""><title>XER2 Power Cycle 測試看板</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2f4;color:#17323c;font:16px Inter,"Microsoft JhengHei",sans-serif}header{background:#122e39;color:#fff;padding:20px 5vw;display:flex;align-items:center;gap:16px}header b{background:#baf078;color:#123027;padding:6px 10px;border-radius:5px}main{max-width:1600px;margin:auto;padding:40px 4vw}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:0}h1 span{font-size:.55em;color:#516872}section{margin-top:26px}article,dialog{background:white;border:1px solid #cbd8da;border-radius:12px}article{margin-top:28px;overflow:hidden}.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px}h2{margin:0;font-size:21px}button,input,select{font:inherit;border-radius:6px;border:1px solid #a9b9bc;padding:9px}button{cursor:pointer;background:#fff;color:#17323c}.add{background:#c4ef8e;font-weight:bold}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{font-size:14px;padding:14px 10px;text-align:left;border-top:1px solid #d8e2e4}th{background:#f4f7f7;color:#506570}td.empty{text-align:center;padding:54px;color:#5d7278}.port{color:#397334;font-weight:bold}.fail{color:#a04421}.pass{color:#357338}dialog{width:min(580px,96vw);padding:24px;color:inherit}dialog::backdrop{background:#122e3980}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}.grid label{display:grid;gap:5px;font-size:14px}input,select{min-width:0;background:white}fieldset{border:1px solid #cbd8da;border-radius:6px;display:flex;flex-wrap:wrap;gap:14px}footer{padding:18px 0 0;justify-content:flex-end}small{display:block;margin-top:14px;color:#516872}@media(max-width:700px){main{padding:24px 12px}.grid{gap:8px}}
 .actions{display:flex;flex-wrap:wrap;gap:8px}.notes-label{display:grid;gap:6px;margin-top:16px}.notes-label textarea,#output{font:inherit;border:1px solid #a9b9bc;border-radius:6px;padding:8px;width:100%;resize:vertical}.run-notes{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70vw;padding:10px 16px;background:#f6f9f8}.run-notes strong{color:#40646d}#publish{padding:18px;background:white;border-radius:10px}#output{margin:12px 0}#feedback:empty{display:none}
 .failure-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.failure-counts label{display:grid;gap:4px}.failure-counts output{grid-column:1/-1}.result-group{text-align:center}.rate{font-variant-numeric:tabular-nums}
 .filter-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 18px 14px}.filter-bar input{max-width:100%}.filter-bar output{color:#506570}.column-filters td{vertical-align:top;padding:6px 8px;background:#f4f7f7}.column-filters select{display:block;width:100%;min-width:5rem;max-width:13rem;padding:5px;font-size:14px}
-</style><header><b>XER2</b> 硬體驗證工作台</header><main><h1>Power Cycle <span>測試看板</span></h1><article><div class="bar"><h2>測試紀錄</h2><div class="actions"><button id="share" type="button">複製看板連結</button><button id="add" class="add" hidden>新增測試</button></div></div><div class="filter-bar"><label>測試內容 <input id="note-query" type="search" placeholder="搜尋備註"></label><button id="clear-filters" type="button" disabled>清除篩選</button><output id="match-count" aria-live="polite"></output></div><div class="scroll"><table><thead><tr id="heads"></tr><tr id="result-heads"></tr><tr class="column-filters" id="filters"></tr></thead><tbody></tbody></table></div></article><small>公開唯讀看板。</small><p id="feedback" role="status" aria-live="polite"></p><section id="publish" hidden><h2>發布更新</h2><p>先複製草稿，再用有寫入權限的 GitHub 帳號開啟資料檔。全選並貼上，按「Commit changes」提交。發布完成後，同事重新整理原連結即可看到更新。</p><button id="copy" type="button">複製完整草稿</button> <textarea id="output" hidden readonly style="width:100%" rows="6" aria-label="待發布資料"></textarea> <a target="_blank" rel="noopener" href="https://github.com/Beidandow/xer2-power-cycle/edit/main/records.json">開啟 GitHub 資料檔</a></section></main>
-<dialog><form><h2 id="title"></h2><div class="grid" id="fields"></div><fieldset class="failure-counts"><legend>Test result</legend>
+</style><header><b>XER2</b> 硬體驗證工作台</header><main><h1>Power Cycle <span>測試看板</span></h1><article><div class="bar"><h2>測試紀錄</h2><div class="actions"><button id="share" type="button">複製看板連結</button><button id="manage" type="button" disabled>維護登入</button><button id="add" class="add" hidden>新增測試</button></div></div><div class="filter-bar"><label>測試內容 <input id="note-query" type="search" placeholder="搜尋備註"></label><button id="clear-filters" type="button" disabled>清除篩選</button><output id="match-count" aria-live="polite"></output></div><div class="scroll"><table><thead><tr id="heads"></tr><tr id="result-heads"></tr><tr class="column-filters" id="filters"></tr></thead><tbody></tbody></table></div></article><small>公開唯讀看板。</small><p id="feedback" role="status" aria-live="polite"></p></main>
+<dialog id="editor"><form id="edit-form"><h2 id="title"></h2><div class="grid" id="fields"></div><fieldset class="failure-counts"><legend>Test result</legend>
 <label>Console fail（次）<input id="console-count" type="number" min="0" step="1" inputmode="numeric" placeholder="未填"></label>
 <label>Pin fail（次）<input id="pin-count" type="number" min="0" step="1" inputmode="numeric" placeholder="未填"></label>
-<output id="rate-preview" aria-live="polite"></output></fieldset><fieldset id="ports"><legend>測試 Port（可複選）</legend></fieldset><label class="notes-label">測試內容與觀察<textarea id="notes" maxlength="2000" rows="4" placeholder="例如 LEG、韌體版本、異常發生在第幾次"></textarea></label><footer><button type="button" id="cancel">取消</button><button class="add">套用至草稿</button></footer></form></dialog><script>
+<output id="rate-preview" aria-live="polite"></output></fieldset><fieldset id="ports"><legend>測試 Port（可複選）</legend></fieldset><label class="notes-label">測試內容與觀察<textarea id="notes" maxlength="2000" rows="4" placeholder="例如 LEG、韌體版本、異常發生在第幾次"></textarea></label><footer><button type="button" id="cancel">取消</button><button id="save" class="add">儲存紀錄</button></footer><p id="save-message" role="status"></p></form></dialog>
+<dialog id="login"><form id="login-form"><h2>維護登入</h2><label class="notes-label">共用維護密碼<input id="password" type="password" autocomplete="current-password" required></label><p id="login-message" role="status"></p><footer><button type="button" id="cancel-login">取消</button><button class="add" id="sign-in">登入</button></footer></form></dialog><script>
 const q=s=>document.querySelector(s), el=t=>document.createElement(t);
 // records.json retains the original DDR5 position at index 2.
 const slot = {date:0, board:1, emmc:3, uboot:4, linux:5, trials:6, result:7, relay:8};
@@ -134,8 +135,59 @@ async function copyText(text, message) {
   catch { window.prompt('請複製下方內容',text); }
 }
 q('#share').onclick = () => copyText(new URL('./',location.href).href,'已複製公開看板連結。');
-q('#copy').onclick = () => copyText(q('#output').value,'已複製完整草稿，請貼入 GitHub 資料檔並提交。');
-const manager=location.search==='?manage';
+let manager = false;
+let session = '', revision = '', saving = false;
+const endpoint = q('meta[name="maintenance-api"]').content || (location.hostname.endsWith('.vercel.app') ? '/api/maintenance' : '');
+async function callMaintenance(action, fields = {}) {
+  if (!endpoint) throw new Error('維護服務尚未啟用。');
+  const headers = {'Content-Type':'application/json'};
+  if (session) headers.Authorization = 'Bearer ' + session;
+  const response = await fetch(endpoint, {
+    method:'POST', mode:'cors', credentials:'omit', redirect:'error', cache:'no-store',
+    headers, body:JSON.stringify({action, ...fields})
+  });
+  const data = await response.json();
+  if (!response.ok) throw Object.assign(new Error(data.error || '服務暫時無法使用。'), {status:response.status});
+  return data;
+}
+function loadRows(data) {
+  rows = data.map(row => row.values.length === 8 ? {...row, values:[...row.values.slice(0, 2), '', ...row.values.slice(2)]} : row);
+  draw();
+}
+function setManager(token = '') {
+  session = token;
+  manager = !!token;
+  q('#add').hidden = !manager;
+  q('#manage').textContent = manager ? '退出維護' : '維護登入';
+  q('small').textContent = manager ? '維護模式已開啟。點選版號可修改紀錄。' : '公開唯讀看板。';
+  if (!manager) revision = '';
+  draw();
+}
+q('#manage').onclick = () => {
+  if (manager) { setManager(); feedback.textContent = '已退出維護模式。'; return; }
+  q('#login-message').textContent = '';
+  q('#login').showModal();
+  q('#password').focus();
+};
+q('#login').addEventListener('close', () => { q('#password').value = ''; });
+q('#cancel-login').onclick = () => q('#login').close();
+q('#login-form').onsubmit = async event => {
+  event.preventDefault();
+  if (q('#sign-in').disabled) return;
+  q('#sign-in').disabled = true;
+  q('#login-message').textContent = '正在驗證…';
+  try {
+    const data = await callMaintenance('login', {password:q('#password').value});
+    if (!q('#login').open) return;
+    revision = data.revision;
+    loadRows(data.rows);
+    setManager(data.token);
+    q('#login').close();
+    feedback.textContent = '';
+  } catch (error) {
+    q('#login-message').textContent = error.message || '登入失敗。';
+  } finally { q('#sign-in').disabled = false; }
+};
 const consoleInput = q('#console-count');
 const pinInput = q('#pin-count');
 function failureCounts(row) {
@@ -204,8 +256,10 @@ visible.sort((a,b)=>b.values[slot.date].localeCompare(a.values[slot.date])).forE
   }
 })}
 function openRow(r) {
+  if (!manager || saving) return;
+  q("#save-message").textContent = "";
   editing = r?.id ?? null;
-  q('form').reset();
+  q('#edit-form').reset();
   q('#title').textContent = r ? '編輯測試' : '新增測試';
   for (const [key, input] of Object.entries(inputs)) input.value = r?.values[slot[key]] ?? '';
   if (!r) inputs.date.value = new Date().toLocaleDateString('sv-SE');
@@ -218,23 +272,54 @@ function openRow(r) {
   consoleInput.value = counts?.[0] ?? '';
   pinInput.value = counts?.[1] ?? '';
   validateCounts();
-  q('dialog').showModal();
+  q('#editor').showModal();
 }
-q('#add').onclick=()=>openRow();q('#cancel').onclick=()=>q('dialog').close();q('form').onsubmit=e=>{e.preventDefault();validateCounts();if(!q('form').reportValidity())return;
+q('#editor').addEventListener('cancel', e => { if (saving) e.preventDefault(); });
+q('#add').onclick=()=>openRow();q('#cancel').onclick=()=>q('#editor').close();q('#edit-form').onsubmit=async e=>{e.preventDefault();if(!manager||saving)return;validateCounts();if(!q('#edit-form').reportValidity())return;
 const counts = formCounts();
 const previous = rows.find(r=>r.id===editing);
 const result = counts ? countedResult(counts) : previous && !failureCounts(previous) ? previous.values[slot.result] : '進行中';
 const values = previous ? [...previous.values] : Array(9).fill('');
 for (const [key, input] of Object.entries(inputs)) values[slot[key]] = input.value.trim();
 values[slot.result] = result;
-let row={id:editing??crypto.randomUUID(),...previous,stage:stageInput.value.trim().toUpperCase(),consoleFails:counts?.[0]??null,pinFails:counts?.[1]??null,values,ports:checks.map(i=>i.checked),notes:q("#notes").value.trim()};let updated=editing?rows.map(r=>r.id===editing?row:r):[row,...rows];let json=JSON.stringify(updated,null,2); const area=document.querySelector('#output');area.value=json;area.hidden=false;area.select();q('dialog').close();rows=updated;draw();document.querySelector('#publish').hidden=false;feedback.textContent='已更新本頁草稿，請完成下方發布步驟。';};
-async function start(){
-try{const resp=await fetch('records.json',{cache:'no-store'});if(!resp.ok)throw Error();rows=await resp.json();
-for (const row of rows) {
-  if (row.values.length === 8) row.values = [...row.values.slice(0, 2), '', ...row.values.slice(2)];
+let row={id:editing??crypto.randomUUID(),...previous,stage:stageInput.value.trim().toUpperCase(),consoleFails:counts?.[0]??null,pinFails:counts?.[1]??null,values,ports:checks.map(i=>i.checked),notes:q("#notes").value.trim()};
+saving = true;
+q('#save').disabled = q('#cancel').disabled = true;
+q('#save-message').textContent = '儲存中…';
+try {
+  const data = await callMaintenance('save', {mode:editing ? 'edit' : 'add', row, revision});
+  revision = data.revision;
+  loadRows(data.rows);
+  q('#editor').close();
+  feedback.textContent = '已儲存至共用看板，公開頁面會在部署完成後更新。';
+} catch (error) {
+  q('#save-message').textContent = error.message;
+  if (error.status === 401) {
+    q('#editor').close();
+    setManager();
+    feedback.textContent = error.message;
+  }
+  if (error.status === 409) {
+    feedback.textContent = error.message;
+    try {
+      const latest = await callMaintenance('read');
+      loadRows(latest.rows);
+      revision = latest.revision;
+      q('#editor').close();
+    } catch { setManager(); q('#editor').close(); }
+  }
+} finally {
+  saving = false;
+  q('#save').disabled = q('#cancel').disabled = false;
 }
-draw();
-if(manager){q('#add').hidden=false;q('small').textContent='管理草稿：完成後複製完整 JSON，貼入 GitHub 資料檔並提交即可發布。';}}
-catch{q('small').textContent='讀取共用資料失敗，請重新整理。';}}
-start()
+};
+async function start() {
+  try {
+    const response = await fetch('records.json', {cache:'no-store'});
+    if (!response.ok) throw new Error();
+    loadRows(await response.json());
+  } catch { q('small').textContent = '讀取共用資料失敗，請重新整理。'; }
+  q('#manage').disabled = false;
+}
+start();
 </script></html>
