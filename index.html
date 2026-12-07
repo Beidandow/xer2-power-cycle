@@ -56,9 +56,10 @@ small{display:block;margin-top:14px;color:#516872}
 .filter-bar output{color:#506570}
 .column-filters td{vertical-align:top;padding:6px 8px;background:#f4f7f7}
 .column-filters select{display:block;width:100%;min-width:5rem;max-width:13rem;padding:5px;font-size:14px}
+
 @media(max-width:700px){
-main{padding:24px 12px}
-.grid{gap:8px}
+  main{padding:24px 12px}
+  .grid{gap:8px}
 }
 </style>
 </head>
@@ -70,9 +71,11 @@ main{padding:24px 12px}
 </header>
 
 <main>
+
 <h1>Power Cycle <span>測試看板</span></h1>
 
 <article>
+
 <div class="bar">
   <h2>測試紀錄</h2>
   <div class="actions">
@@ -83,7 +86,7 @@ main{padding:24px 12px}
 
 <div class="filter-bar">
   <label>
-    測試內容
+    備註
     <input id="note-query" type="search" placeholder="搜尋備註">
   </label>
   <button id="clear-filters" type="button" disabled>清除篩選</button>
@@ -92,21 +95,24 @@ main{padding:24px 12px}
 
 <div class="scroll">
 <table>
-  <thead>
-    <tr id="heads"></tr>
-    <tr id="result-heads"></tr>
-    <tr class="column-filters" id="filters"></tr>
-  </thead>
-  <tbody></tbody>
+<thead>
+  <tr id="heads"></tr>
+  <tr id="result-heads"></tr>
+  <tr class="column-filters" id="filters"></tr>
+</thead>
+<tbody></tbody>
 </table>
 </div>
+
 </article>
 
 <small>公開唯讀看板。</small>
 <p id="feedback" role="status" aria-live="polite"></p>
 
 <section id="publish" hidden>
+
 <h2>發布更新</h2>
+
 <p>
 先複製草稿，再用有寫入權限的 GitHub 帳號開啟資料檔。
 全選並貼上，按 Commit changes 提交。
@@ -121,6 +127,7 @@ aria-label="待發布資料"></textarea>
 href="https://github.com/Beidandow/xer2-power-cycle/edit/main/records.json">
 開啟 GitHub 資料檔
 </a>
+
 </section>
 </main>
 
@@ -132,6 +139,7 @@ href="https://github.com/Beidandow/xer2-power-cycle/edit/main/records.json">
 <div class="grid" id="fields"></div>
 
 <fieldset class="failure-counts">
+
 <legend>Test result</legend>
 
 <label>
@@ -147,6 +155,7 @@ inputmode="numeric" placeholder="未填">
 </label>
 
 <output id="rate-preview" aria-live="polite"></output>
+
 </fieldset>
 
 <fieldset id="ports">
@@ -154,14 +163,14 @@ inputmode="numeric" placeholder="未填">
 </fieldset>
 
 <label class="notes-label">
-測試內容與觀察
+備註
 <textarea id="notes" maxlength="2000" rows="4"
-placeholder="例如 LEG、異常發生在第幾次"></textarea>
+placeholder="輸入測試備註、異常現象或硬體修改內容"></textarea>
 </label>
 
 <footer>
-<button type="button" id="cancel">取消</button>
-<button class="add">套用至草稿</button>
+  <button type="button" id="cancel">取消</button>
+  <button class="add">套用至草稿</button>
 </footer>
 
 </form>
@@ -172,7 +181,8 @@ placeholder="例如 LEG、異常發生在第幾次"></textarea>
 const q = s => document.querySelector(s);
 const el = t => document.createElement(t);
 
-// 保留原始 values 索引，避免欄位錯位
+// 保留原始資料欄位索引
+
 const slot = {
   date: 0,
   board: 1,
@@ -211,10 +221,13 @@ for (const [key, name, type] of fields) {
   const input = el(type === 'select' ? 'select' : 'input');
 
   if (type === 'select') {
+
     for (const value of ['', 'Y', 'N']) {
       input.add(new Option(value, value));
     }
+
   } else {
+
     input.type = type;
 
     if (type === 'number') {
@@ -277,7 +290,7 @@ function boardInfo(row) {
   return {stage, board};
 }
 
-// Port 勾選
+// Port 勾選功能
 
 const checks = ports.map(name => {
 
@@ -316,7 +329,6 @@ const tableColumns = [
     read: row => boardInfo(row).board
   },
 
-  // 新增 FW 獨立欄位
   {
     key: 'fw',
     name: 'FW',
@@ -362,7 +374,7 @@ let resultGroup;
 let rows = [];
 let editing = null;
 
-// 建立表格標題與各欄位篩選
+// 建立表格標題與篩選器
 
 for (const column of tableColumns) {
 
@@ -423,8 +435,6 @@ for (const column of tableColumns) {
   control.addEventListener('change', draw);
 }
 
-// 更新篩選選項
-
 function updateFilterOptions() {
 
   if (optionsForRows === rows) return;
@@ -438,7 +448,7 @@ function updateFilterOptions() {
 
     const values = [...new Set(rows.map(read))]
       .sort((a, b) =>
-        a.localeCompare(b, 'zh-Hant', {numeric: true})
+        a.localeCompare(b, 'zh-Hant', {numeric:true})
       );
 
     control.replaceChildren(
@@ -455,6 +465,8 @@ function updateFilterOptions() {
   }
 }
 
+// 篩選及備註搜尋
+
 function matchingRows() {
 
   updateFilterOptions();
@@ -467,9 +479,11 @@ function matchingRows() {
     .value.trim().toLowerCase();
 
   const filtered = rows.filter(row =>
+
     active.every(
       ({control, read}) => read(row) === control.value
     ) &&
+
     (
       !query ||
       (row.notes || '').toLowerCase().includes(query)
@@ -498,7 +512,7 @@ q('#clear-filters').onclick = () => {
   draw();
 };
 
-// 管理模式與複製功能
+// 複製與管理模式
 
 const feedback = q('#feedback');
 
@@ -507,6 +521,7 @@ async function copyText(text, message) {
   try {
 
     await navigator.clipboard.writeText(text);
+
     feedback.textContent = message;
 
   } catch {
@@ -536,7 +551,7 @@ const manager = location.search === '?manage';
 const consoleInput = q('#console-count');
 const pinInput = q('#pin-count');
 
-// Console fail 與 Pin fail
+// Fail 次數
 
 function failureCounts(row) {
 
@@ -555,7 +570,6 @@ function failureCounts(row) {
 }
 
 // Fail rate 計算
-// MAX(Console fail, Pin fail) / Run trials × 100%
 
 function failRate(counts, trials) {
 
@@ -584,6 +598,7 @@ function countedResult([consoleFails, pinFails]) {
   }
 
   if (consoleFails) return 'Console check fail';
+
   if (pinFails) return 'Pin fail';
 
   return 'Pass';
@@ -660,6 +675,7 @@ for (const input of [
   consoleInput,
   pinInput
 ]) {
+
   input.addEventListener('input', validateCounts);
 }
 
@@ -668,6 +684,7 @@ for (const input of [
 function draw() {
 
   const visible = matchingRows();
+
   const body = q('tbody');
 
   body.replaceChildren();
@@ -685,9 +702,11 @@ function draw() {
   }
 
   visible.sort((a, b) =>
+
     b.values[slot.date].localeCompare(
       a.values[slot.date]
     )
+
   ).forEach(r => {
 
     const tr = body.insertRow();
@@ -702,6 +721,7 @@ function draw() {
         const button = el('button');
 
         button.textContent = display(value);
+
         button.onclick = () => openRow(r);
 
         cell.append(button);
@@ -712,6 +732,7 @@ function draw() {
       }
 
       if (column.group && value != null) {
+
         cell.className = value > 0 ? 'fail' : 'pass';
       }
 
@@ -720,6 +741,7 @@ function draw() {
         value == null &&
         r.values[slot.result]
       ) {
+
         cell.title = r.values[slot.result];
       }
 
@@ -732,15 +754,19 @@ function draw() {
       }
     }
 
+    // 顯示備註
+
     if (r.notes) {
 
       const detail = body.insertRow().insertCell();
 
       detail.colSpan = tableColumns.length;
+
       detail.className = 'run-notes';
 
       const label = el('strong');
-      label.textContent = '測試內容　';
+
+      label.textContent = '備註　';
 
       detail.append(
         label,
@@ -750,7 +776,7 @@ function draw() {
   });
 }
 
-// 新增及編輯測試
+// 新增與編輯測試
 
 function openRow(r) {
 
@@ -761,25 +787,28 @@ function openRow(r) {
   q('#title').textContent = r ? '編輯測試' : '新增測試';
 
   for (const [key, input] of Object.entries(inputs)) {
+
     input.value = r?.values[slot[key]] ?? '';
   }
 
   if (!r) {
+
     inputs.date.value =
       new Date().toLocaleDateString('sv-SE');
   }
 
   const identity = r
     ? boardInfo(r)
-    : {stage: '', board: ''};
+    : {stage:'', board:''};
 
   stageInput.value = identity.stage;
+
   inputs.board.value = identity.board;
 
-  // 載入既有 FW
   fwInput.value = r?.fw ?? '';
 
   checks.forEach((input, i) => {
+
     input.checked = !!r?.ports[i];
   });
 
@@ -788,6 +817,7 @@ function openRow(r) {
   const counts = failureCounts(r);
 
   consoleInput.value = counts?.[0] ?? '';
+
   pinInput.value = counts?.[1] ?? '';
 
   validateCounts();
@@ -798,10 +828,11 @@ function openRow(r) {
 q('#add').onclick = () => openRow();
 
 q('#cancel').onclick = () => {
+
   q('dialog').close();
 };
 
-// 儲存測試紀錄與 FW
+// 儲存測試草稿
 
 q('form').onsubmit = e => {
 
@@ -818,16 +849,23 @@ q('form').onsubmit = e => {
   );
 
   const result = counts
+
     ? countedResult(counts)
+
     : previous && !failureCounts(previous)
+
       ? previous.values[slot.result]
+
       : '進行中';
 
   const values = previous
+
     ? [...previous.values]
+
     : Array(9).fill('');
 
   for (const [key, input] of Object.entries(inputs)) {
+
     values[slot[key]] = input.value.trim();
   }
 
@@ -841,7 +879,6 @@ q('form').onsubmit = e => {
 
     stage: stageInput.value.trim().toUpperCase(),
 
-    // FW 儲存至獨立 JSON 屬性
     fw: fwInput.value.trim(),
 
     consoleFails: counts?.[0] ?? null,
@@ -856,7 +893,9 @@ q('form').onsubmit = e => {
   };
 
   const updated = editing
+
     ? rows.map(r => r.id === editing ? row : r)
+
     : [row, ...rows];
 
   const json = JSON.stringify(updated, null, 2);
@@ -864,6 +903,7 @@ q('form').onsubmit = e => {
   const area = q('#output');
 
   area.value = json;
+
   area.hidden = false;
 
   q('dialog').close();
@@ -878,7 +918,7 @@ q('form').onsubmit = e => {
     '已更新本頁草稿，請完成下方發布步驟。';
 };
 
-// 讀取 records.json
+// 讀取 JSON 資料
 
 async function start() {
 
@@ -886,7 +926,7 @@ async function start() {
 
     const resp = await fetch(
       'records.json',
-      {cache: 'no-store'}
+      {cache:'no-store'}
     );
 
     if (!resp.ok) throw Error();
@@ -895,7 +935,6 @@ async function start() {
 
     for (const row of rows) {
 
-      // 相容舊版資料格式
       if (row.values.length === 8) {
 
         row.values = [
@@ -905,8 +944,8 @@ async function start() {
         ];
       }
 
-      // 舊資料沒有 FW 時自動補空值
       if (typeof row.fw !== 'string') {
+
         row.fw = '';
       }
     }
