@@ -1,240 +1,937 @@
-<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>XER2 Power Cycle 測試看板</title>
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XER2 Power Cycle 測試看板</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#edf2f4;color:#17323c;font:16px Inter,"Microsoft JhengHei",sans-serif}header{background:#122e39;color:#fff;padding:20px 5vw;display:flex;align-items:center;gap:16px}header b{background:#baf078;color:#123027;padding:6px 10px;border-radius:5px}main{max-width:1600px;margin:auto;padding:40px 4vw}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:0}h1 span{font-size:.55em;color:#516872}section{margin-top:26px}article,dialog{background:white;border:1px solid #cbd8da;border-radius:12px}article{margin-top:28px;overflow:hidden}.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px}h2{margin:0;font-size:21px}button,input,select{font:inherit;border-radius:6px;border:1px solid #a9b9bc;padding:9px}button{cursor:pointer;background:#fff;color:#17323c}.add{background:#c4ef8e;font-weight:bold}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{font-size:14px;padding:14px 10px;text-align:left;border-top:1px solid #d8e2e4}th{background:#f4f7f7;color:#506570}td.empty{text-align:center;padding:54px;color:#5d7278}.port{color:#397334;font-weight:bold}.fail{color:#a04421}.pass{color:#357338}dialog{width:min(580px,96vw);padding:24px;color:inherit}dialog::backdrop{background:#122e3980}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}.grid label{display:grid;gap:5px;font-size:14px}input,select{min-width:0;background:white}fieldset{border:1px solid #cbd8da;border-radius:6px;display:flex;flex-wrap:wrap;gap:14px}footer{padding:18px 0 0;justify-content:flex-end}small{display:block;margin-top:14px;color:#516872}@media(max-width:700px){main{padding:24px 12px}.grid{gap:8px}}
-.actions{display:flex;flex-wrap:wrap;gap:8px}.notes-label{display:grid;gap:6px;margin-top:16px}.notes-label textarea,#output{font:inherit;border:1px solid #a9b9bc;border-radius:6px;padding:8px;width:100%;resize:vertical}.run-notes{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70vw;padding:10px 16px;background:#f6f9f8}.run-notes strong{color:#40646d}#publish{padding:18px;background:white;border-radius:10px}#output{margin:12px 0}#feedback:empty{display:none}
-.failure-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.failure-counts label{display:grid;gap:4px}.failure-counts output{grid-column:1/-1}.result-group{text-align:center}.rate{font-variant-numeric:tabular-nums}
-.filter-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 18px 14px}.filter-bar input{max-width:100%}.filter-bar output{color:#506570}.column-filters td{vertical-align:top;padding:6px 8px;background:#f4f7f7}.column-filters select{display:block;width:100%;min-width:5rem;max-width:13rem;padding:5px;font-size:14px}
-</style><header><b>XER2</b> 硬體驗證工作台</header><main><h1>Power Cycle <span>測試看板</span></h1><article><div class="bar"><h2>測試紀錄</h2><div class="actions"><button id="share" type="button">複製看板連結</button><button id="add" class="add" hidden>新增測試</button></div></div><div class="filter-bar"><label>測試內容 <input id="note-query" type="search" placeholder="搜尋備註"></label><button id="clear-filters" type="button" disabled>清除篩選</button><output id="match-count" aria-live="polite"></output></div><div class="scroll"><table><thead><tr id="heads"></tr><tr id="result-heads"></tr><tr class="column-filters" id="filters"></tr></thead><tbody></tbody></table></div></article><small>公開唯讀看板。</small><p id="feedback" role="status" aria-live="polite"></p><section id="publish" hidden><h2>發布更新</h2><p>先複製草稿，再用有寫入權限的 GitHub 帳號開啟資料檔。全選並貼上，按「Commit changes」提交。發布完成後，同事重新整理原連結即可看到更新。</p><button id="copy" type="button">複製完整草稿</button> <textarea id="output" hidden readonly style="width:100%" rows="6" aria-label="待發布資料"></textarea> <a target="_blank" rel="noopener" href="https://github.com/Beidandow/xer2-power-cycle/edit/main/records.json">開啟 GitHub 資料檔</a></section></main>
-<dialog><form><h2 id="title"></h2><div class="grid" id="fields"></div><fieldset class="failure-counts"><legend>Test result</legend>
-<label>Console fail（次）<input id="console-count" type="number" min="0" step="1" inputmode="numeric" placeholder="未填"></label>
-<label>Pin fail（次）<input id="pin-count" type="number" min="0" step="1" inputmode="numeric" placeholder="未填"></label>
-<output id="rate-preview" aria-live="polite"></output></fieldset><fieldset id="ports"><legend>測試 Port（可複選）</legend></fieldset><label class="notes-label">測試內容與觀察<textarea id="notes" maxlength="2000" rows="4" placeholder="例如 LEG、韌體版本、異常發生在第幾次"></textarea></label><footer><button type="button" id="cancel">取消</button><button class="add">套用至草稿</button></footer></form></dialog><script>
-const q=s=>document.querySelector(s), el=t=>document.createElement(t);
-// records.json retains the original DDR5 position at index 2.
-const slot = {date:0, board:1, emmc:3, uboot:4, linux:5, trials:6, result:7, relay:8};
-const ports=['P1 · 1G','P2 · 1G','P3 · 2.5G','P4 · 2.5G'];
-const fields = [
-  ['date', '測試日期', 'date'], ['board', '版號', 'text'], ['emmc', 'eMMC', 'text'],
-  ['uboot', 'U-Boot speed (MHz)', 'number'], ['linux', 'Linux speed (MHz)', 'number'],
-  ['trials', 'Run trials', 'number'], ['relay', 'Relay board (Y/N)', 'select']
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f4;color:#17323c;font:16px Inter,"Microsoft JhengHei",sans-serif}
+header{background:#122e39;color:#fff;padding:20px 5vw;display:flex;align-items:center;gap:16px}
+header b{background:#baf078;color:#123027;padding:6px 10px;border-radius:5px}
+main{max-width:1600px;margin:auto;padding:40px 4vw}
+h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:0}
+h1 span{font-size:.55em;color:#516872}
+section{margin-top:26px}
+article,dialog{background:white;border:1px solid #cbd8da;border-radius:12px}
+article{margin-top:28px;overflow:hidden}
+.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px}
+h2{margin:0;font-size:21px}
+button,input,select{font:inherit;border-radius:6px;border:1px solid #a9b9bc;padding:9px}
+button{cursor:pointer;background:#fff;color:#17323c}
+.add{background:#c4ef8e;font-weight:bold}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{font-size:14px;padding:14px 10px;text-align:left;border-top:1px solid #d8e2e4}
+th{background:#f4f7f7;color:#506570}
+td.empty{text-align:center;padding:54px;color:#5d7278}
+.port{color:#397334;font-weight:bold}
+.fail{color:#a04421}
+.pass{color:#357338}
+dialog{width:min(580px,96vw);padding:24px;color:inherit}
+dialog::backdrop{background:#122e3980}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.grid label{display:grid;gap:5px;font-size:14px}
+input,select{min-width:0;background:white}
+fieldset{border:1px solid #cbd8da;border-radius:6px;display:flex;flex-wrap:wrap;gap:14px}
+footer{padding:18px 0 0;justify-content:flex-end}
+small{display:block;margin-top:14px;color:#516872}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.notes-label{display:grid;gap:6px;margin-top:16px}
+.notes-label textarea,#output{font:inherit;border:1px solid #a9b9bc;border-radius:6px;padding:8px;width:100%;resize:vertical}
+.run-notes{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70vw;padding:10px 16px;background:#f6f9f8}
+.run-notes strong{color:#40646d}
+#publish{padding:18px;background:white;border-radius:10px}
+#output{margin:12px 0}
+#feedback:empty{display:none}
+.failure-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.failure-counts label{display:grid;gap:4px}
+.failure-counts output{grid-column:1/-1}
+.result-group{text-align:center}
+.rate{font-variant-numeric:tabular-nums}
+.filter-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 18px 14px}
+.filter-bar input{max-width:100%}
+.filter-bar output{color:#506570}
+.column-filters td{vertical-align:top;padding:6px 8px;background:#f4f7f7}
+.column-filters select{display:block;width:100%;min-width:5rem;max-width:13rem;padding:5px;font-size:14px}
+@media(max-width:700px){
+main{padding:24px 12px}
+.grid{gap:8px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <b>XER2</b> 硬體驗證工作台
+</header>
+
+<main>
+<h1>Power Cycle <span>測試看板</span></h1>
+
+<article>
+<div class="bar">
+  <h2>測試紀錄</h2>
+  <div class="actions">
+    <button id="share" type="button">複製看板連結</button>
+    <button id="add" class="add" hidden>新增測試</button>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <label>
+    測試內容
+    <input id="note-query" type="search" placeholder="搜尋備註">
+  </label>
+  <button id="clear-filters" type="button" disabled>清除篩選</button>
+  <output id="match-count" aria-live="polite"></output>
+</div>
+
+<div class="scroll">
+<table>
+  <thead>
+    <tr id="heads"></tr>
+    <tr id="result-heads"></tr>
+    <tr class="column-filters" id="filters"></tr>
+  </thead>
+  <tbody></tbody>
+</table>
+</div>
+</article>
+
+<small>公開唯讀看板。</small>
+<p id="feedback" role="status" aria-live="polite"></p>
+
+<section id="publish" hidden>
+<h2>發布更新</h2>
+<p>
+先複製草稿，再用有寫入權限的 GitHub 帳號開啟資料檔。
+全選並貼上，按 Commit changes 提交。
+</p>
+
+<button id="copy" type="button">複製完整草稿</button>
+
+<textarea id="output" hidden readonly rows="6"
+aria-label="待發布資料"></textarea>
+
+<a target="_blank" rel="noopener"
+href="https://github.com/Beidandow/xer2-power-cycle/edit/main/records.json">
+開啟 GitHub 資料檔
+</a>
+</section>
+</main>
+
+<dialog>
+<form>
+
+<h2 id="title"></h2>
+
+<div class="grid" id="fields"></div>
+
+<fieldset class="failure-counts">
+<legend>Test result</legend>
+
+<label>
+Console fail（次）
+<input id="console-count" type="number" min="0" step="1"
+inputmode="numeric" placeholder="未填">
+</label>
+
+<label>
+Pin fail（次）
+<input id="pin-count" type="number" min="0" step="1"
+inputmode="numeric" placeholder="未填">
+</label>
+
+<output id="rate-preview" aria-live="polite"></output>
+</fieldset>
+
+<fieldset id="ports">
+<legend>測試 Port（可複選）</legend>
+</fieldset>
+
+<label class="notes-label">
+測試內容與觀察
+<textarea id="notes" maxlength="2000" rows="4"
+placeholder="例如 LEG、異常發生在第幾次"></textarea>
+</label>
+
+<footer>
+<button type="button" id="cancel">取消</button>
+<button class="add">套用至草稿</button>
+</footer>
+
+</form>
+</dialog>
+
+<script>
+
+const q = s => document.querySelector(s);
+const el = t => document.createElement(t);
+
+// 保留原始 values 索引，避免欄位錯位
+const slot = {
+  date: 0,
+  board: 1,
+  emmc: 3,
+  uboot: 4,
+  linux: 5,
+  trials: 6,
+  result: 7,
+  relay: 8
+};
+
+const ports = [
+  'P1 · 1G',
+  'P2 · 1G',
+  'P3 · 2.5G',
+  'P4 · 2.5G'
 ];
+
+const fields = [
+  ['date', '測試日期', 'date'],
+  ['board', '版號', 'text'],
+  ['emmc', 'eMMC', 'text'],
+  ['uboot', 'U-Boot speed (MHz)', 'number'],
+  ['linux', 'Linux speed (MHz)', 'number'],
+  ['trials', 'Run trials', 'number'],
+  ['relay', 'Relay board (Y/N)', 'select']
+];
+
 const inputs = {};
+
 for (const [key, name, type] of fields) {
+
   const label = el('label');
   label.textContent = name;
+
   const input = el(type === 'select' ? 'select' : 'input');
+
   if (type === 'select') {
-    for (const value of ['', 'Y', 'N']) input.add(new Option(value, value));
+    for (const value of ['', 'Y', 'N']) {
+      input.add(new Option(value, value));
+    }
   } else {
     input.type = type;
+
     if (type === 'number') {
       input.min = key === 'trials' ? 0 : 0.001;
       input.step = key === 'trials' ? 1 : 'any';
     }
   }
+
   input.required = key === 'date' || key === 'board';
+
   label.append(input);
   q('#fields').append(label);
+
   inputs[key] = input;
 }
+
+// STAGE 欄位
+
 const stageLabel = el('label');
 stageLabel.textContent = 'STAGE';
+
 const stageInput = el('input');
 stageInput.placeholder = '如 EVT3';
+
 stageLabel.append(stageInput);
 inputs.board.parentElement.before(stageLabel);
 
+// FW 欄位
+
+const fwLabel = el('label');
+fwLabel.textContent = 'FW';
+
+const fwInput = el('input');
+fwInput.type = 'text';
+fwInput.id = 'fw';
+fwInput.placeholder = 'Firmware Version';
+
+fwLabel.append(fwInput);
+inputs.board.parentElement.after(fwLabel);
+
+// 解析 STAGE 與版號
+
 function boardInfo(row) {
+
   const board = String(row.values[1] ?? '').trim();
-  if (typeof row.stage === 'string') return {stage: row.stage, board};
-  const legacy = board.match(/^((?:EVT|DVT|PVT|MP)(?:\d+(?:\.\d+)?)?)\s*(#.+)$/i);
-  return legacy ? {stage: legacy[1].toUpperCase(), board: legacy[2]} : {stage: '', board};
+
+  const legacy = board.match(
+    /^((?:EVT|DVT|PVT|MP)(?:\d+(?:\.\d+)?)?)\s*(#.+)$/i
+  );
+
+  const stage = String(row.stage ?? '').trim();
+
+  if (legacy) {
+    return {
+      stage: stage || legacy[1].toUpperCase(),
+      board: legacy[2]
+    };
+  }
+
+  return {stage, board};
 }
-const checks=ports.map(name=>{let label=el('label'),input=el('input');input.type='checkbox';label.append(input,name);q('#ports').append(label);return input});
-const fieldColumn = ([key, name]) => ({key, name, read: row => row.values[slot[key]]});
+
+// Port 勾選
+
+const checks = ports.map(name => {
+
+  const label = el('label');
+  const input = el('input');
+
+  input.type = 'checkbox';
+
+  label.append(input, name);
+  q('#ports').append(label);
+
+  return input;
+});
+
+const fieldColumn = ([key, name]) => ({
+  key,
+  name,
+  read: row => row.values[slot[key]]
+});
+
+// 表格欄位
+
 const tableColumns = [
+
   fieldColumn(fields[0]),
-  {name: 'STAGE', read: row => boardInfo(row).stage},
-  {key: 'board', name: '版號', read: row => boardInfo(row).board},
+
+  {
+    key: 'stage',
+    name: 'STAGE',
+    read: row => boardInfo(row).stage
+  },
+
+  {
+    key: 'board',
+    name: '版號',
+    read: row => boardInfo(row).board
+  },
+
+  // 新增 FW 獨立欄位
+  {
+    key: 'fw',
+    name: 'FW',
+    read: row => row.fw ?? ''
+  },
+
   ...fields.slice(2, 6).map(fieldColumn),
-  ...['Console fail（次）', 'Pin fail（次）'].map((name, i) => ({
-    name, group: 'Test result', read: row => failureCounts(row)?.[i]
-  })),
-  {key: 'rate', name: 'Fail rate', read: row => failRate(failureCounts(row), row.values[slot.trials])},
+
+  ...['Console fail（次）', 'Pin fail（次）'].map(
+    (name, i) => ({
+      name,
+      group: 'Test result',
+      read: row => failureCounts(row)?.[i]
+    })
+  ),
+
+  {
+    key: 'rate',
+    name: 'Fail rate',
+    read: row => failRate(
+      failureCounts(row),
+      row.values[slot.trials]
+    )
+  },
+
   fieldColumn(fields[6]),
-  ...ports.map((name, i) => ({key: 'port', name, read: row => row.ports[i] ? '✓' : '—'}))
+
+  ...ports.map((name, i) => ({
+    key: 'port',
+    name,
+    read: row => row.ports[i] ? '✓' : '—'
+  }))
+
 ];
-const display = value => value == null || value === '' ? '—' : String(value);
+
+const display = value =>
+  value == null || value === '' ? '—' : String(value);
+
 const filterControls = [];
+
 let optionsForRows;
 let resultGroup;
+let rows = [];
+let editing = null;
+
+// 建立表格標題與各欄位篩選
+
 for (const column of tableColumns) {
+
   const head = el('th');
+
   head.scope = 'col';
   head.textContent = column.name;
+
   if (column.group) {
+
     if (!resultGroup) {
+
       resultGroup = el('th');
       resultGroup.scope = 'colgroup';
       resultGroup.className = 'result-group';
       resultGroup.textContent = column.group;
+
       q('#heads').append(resultGroup);
     }
+
     q('#result-heads').append(head);
-    resultGroup.colSpan = q('#result-heads').children.length;
+
+    resultGroup.colSpan =
+      q('#result-heads').children.length;
+
   } else {
+
     head.rowSpan = 2;
     q('#heads').append(head);
   }
+
   const cell = el('td');
   const control = el('select');
-  control.setAttribute('aria-label', '篩選 ' + column.name);
+
+  control.setAttribute(
+    'aria-label',
+    '篩選 ' + column.name
+  );
+
   cell.append(control);
   q('#filters').append(cell);
+
   const read = row => {
+
     const value = display(column.read(row));
-    return column.key === 'port' ? (value === '✓' ? '已勾選' : '未勾選') : value;
+
+    return column.key === 'port'
+      ? (value === '✓' ? '已勾選' : '未勾選')
+      : value;
   };
-  filterControls.push({control, read, placeholder:'全部'});
+
+  filterControls.push({
+    control,
+    read,
+    placeholder: '全部'
+  });
+
   control.addEventListener('change', draw);
 }
+
+// 更新篩選選項
+
 function updateFilterOptions() {
+
   if (optionsForRows === rows) return;
+
   optionsForRows = rows;
-  for (const {control, read, placeholder} of filterControls) {
+
+  for (const {control, read, placeholder}
+       of filterControls) {
+
     const selected = control.value;
-    const values = [...new Set(rows.map(read))].sort((a,b) => a.localeCompare(b,'zh-Hant',{numeric:true}));
-    control.replaceChildren(new Option(placeholder,''));
-    for (const value of values) control.add(new Option(value,value));
-    if (values.includes(selected)) control.value = selected;
+
+    const values = [...new Set(rows.map(read))]
+      .sort((a, b) =>
+        a.localeCompare(b, 'zh-Hant', {numeric: true})
+      );
+
+    control.replaceChildren(
+      new Option(placeholder, '')
+    );
+
+    for (const value of values) {
+      control.add(new Option(value, value));
+    }
+
+    if (values.includes(selected)) {
+      control.value = selected;
+    }
   }
 }
+
 function matchingRows() {
+
   updateFilterOptions();
-  const active = filterControls.filter(({control}) => control.value !== '');
-  const query = q('#note-query').value.trim().toLowerCase();
-  const filtered = rows.filter(row =>
-    active.every(({control,read}) => read(row) === control.value) &&
-    (!query || (row.notes || '').toLowerCase().includes(query))
+
+  const active = filterControls.filter(
+    ({control}) => control.value !== ''
   );
-  q('#match-count').textContent = '顯示 ' + filtered.length + ' / ' + rows.length + ' 筆';
-  q('#clear-filters').disabled = !active.length && !query;
+
+  const query = q('#note-query')
+    .value.trim().toLowerCase();
+
+  const filtered = rows.filter(row =>
+    active.every(
+      ({control, read}) => read(row) === control.value
+    ) &&
+    (
+      !query ||
+      (row.notes || '').toLowerCase().includes(query)
+    )
+  );
+
+  q('#match-count').textContent =
+    '顯示 ' + filtered.length + ' / ' + rows.length + ' 筆';
+
+  q('#clear-filters').disabled =
+    !active.length && !query;
+
   return filtered;
 }
-q('#note-query').addEventListener('input',draw);
+
+q('#note-query').addEventListener('input', draw);
+
 q('#clear-filters').onclick = () => {
-  for (const {control} of filterControls) control.value = '';
+
+  for (const {control} of filterControls) {
+    control.value = '';
+  }
+
   q('#note-query').value = '';
+
   draw();
 };
-let rows=[],editing=null;
+
+// 管理模式與複製功能
+
 const feedback = q('#feedback');
+
 async function copyText(text, message) {
-  try { await navigator.clipboard.writeText(text); feedback.textContent = message; }
-  catch { window.prompt('請複製下方內容',text); }
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+    feedback.textContent = message;
+
+  } catch {
+
+    window.prompt('請複製下方內容', text);
+  }
 }
-q('#share').onclick = () => copyText(new URL('./',location.href).href,'已複製公開看板連結。');
-q('#copy').onclick = () => copyText(q('#output').value,'已複製完整草稿，請貼入 GitHub 資料檔並提交。');
-const manager=location.search==='?manage';
+
+q('#share').onclick = () => {
+
+  copyText(
+    new URL('./', location.href).href,
+    '已複製公開看板連結。'
+  );
+};
+
+q('#copy').onclick = () => {
+
+  copyText(
+    q('#output').value,
+    '已複製完整草稿，請貼入 GitHub 資料檔並提交。'
+  );
+};
+
+const manager = location.search === '?manage';
+
 const consoleInput = q('#console-count');
 const pinInput = q('#pin-count');
+
+// Console fail 與 Pin fail
+
 function failureCounts(row) {
-  if (Number.isSafeInteger(row?.consoleFails) && Number.isSafeInteger(row?.pinFails) &&
-      row.consoleFails >= 0 && row.pinFails >= 0) return [row.consoleFails, row.pinFails];
-  return row?.values[slot.result] === 'Pass' ? [0, 0] : null;
+
+  if (
+    Number.isSafeInteger(row?.consoleFails) &&
+    Number.isSafeInteger(row?.pinFails) &&
+    row.consoleFails >= 0 &&
+    row.pinFails >= 0
+  ) {
+    return [row.consoleFails, row.pinFails];
+  }
+
+  return row?.values[slot.result] === 'Pass'
+    ? [0, 0]
+    : null;
 }
+
+// Fail rate 計算
+// MAX(Console fail, Pin fail) / Run trials × 100%
+
 function failRate(counts, trials) {
+
   const total = Number(trials);
-  if (!counts || !Number.isSafeInteger(total) || total <= 0 || Math.max(...counts) > total) return '—';
+
+  if (
+    !counts ||
+    !Number.isSafeInteger(total) ||
+    total <= 0 ||
+    Math.max(...counts) > total
+  ) {
+    return '—';
+  }
+
   const percent = Math.max(...counts) / total * 100;
-  return percent > 0 && percent < 0.01 ? '<0.01%' : percent.toFixed(2) + '%';
+
+  return percent > 0 && percent < 0.01
+    ? '<0.01%'
+    : percent.toFixed(2) + '%';
 }
+
 function countedResult([consoleFails, pinFails]) {
-  if (consoleFails && pinFails) return 'Console check fail + Pin fail';
+
+  if (consoleFails && pinFails) {
+    return 'Console check fail + Pin fail';
+  }
+
   if (consoleFails) return 'Console check fail';
   if (pinFails) return 'Pin fail';
+
   return 'Pass';
 }
+
 function formCounts() {
-  if (!consoleInput.value || !pinInput.value) return null;
-  return [consoleInput.valueAsNumber, pinInput.valueAsNumber];
+
+  if (!consoleInput.value || !pinInput.value) {
+    return null;
+  }
+
+  return [
+    consoleInput.valueAsNumber,
+    pinInput.valueAsNumber
+  ];
 }
+
 function validateCounts() {
+
   const total = inputs.trials.valueAsNumber;
-  const hasCounts = consoleInput.value !== '' || pinInput.value !== '';
+
+  const hasCounts =
+    consoleInput.value !== '' ||
+    pinInput.value !== '';
+
   for (const input of [consoleInput, pinInput]) {
+
     let message = '';
-    if (hasCounts && !input.value) message = '請填寫兩項失敗次數，沒有失敗請填 0。';
-    else if (input.value && (!Number.isSafeInteger(input.valueAsNumber) || input.valueAsNumber < 0)) message = '請輸入非負整數。';
-    else if (input.value && input.valueAsNumber > total) message = '失敗次數不可大於 Run trials。';
+
+    if (hasCounts && !input.value) {
+
+      message = '請填寫兩項失敗次數，沒有失敗請填 0。';
+
+    } else if (
+      input.value &&
+      (
+        !Number.isSafeInteger(input.valueAsNumber) ||
+        input.valueAsNumber < 0
+      )
+    ) {
+
+      message = '請輸入非負整數。';
+
+    } else if (
+      input.value &&
+      input.valueAsNumber > total
+    ) {
+
+      message = '失敗次數不可大於 Run trials。';
+    }
+
     input.setCustomValidity(message);
   }
-  inputs.trials.setCustomValidity(hasCounts && !Number.isSafeInteger(total) ? '請輸入整數 Run trials。' : '');
-  const valid = [inputs.trials, consoleInput, pinInput].every(input => input.validity.valid);
-  q('#rate-preview').textContent = 'Fail rate　' + (valid ? failRate(formCounts(), total) : '—');
+
+  inputs.trials.setCustomValidity(
+    hasCounts && !Number.isSafeInteger(total)
+      ? '請輸入整數 Run trials。'
+      : ''
+  );
+
+  const valid = [
+    inputs.trials,
+    consoleInput,
+    pinInput
+  ].every(input => input.validity.valid);
+
+  q('#rate-preview').textContent =
+    'Fail rate　' +
+    (valid ? failRate(formCounts(), total) : '—');
 }
-for (const input of [inputs.trials, consoleInput, pinInput]) input.addEventListener('input', validateCounts);
-function draw(){const visible = matchingRows();
-let body=q('tbody');body.replaceChildren();if(!visible.length){let cell=body.insertRow().insertCell();cell.colSpan=tableColumns.length;cell.className='empty';cell.textContent=rows.length ? '沒有符合篩選條件的紀錄。' : '尚無已發布的測試紀錄。'}
-visible.sort((a,b)=>b.values[slot.date].localeCompare(a.values[slot.date])).forEach(r => {
-  const tr = body.insertRow();
-  for (const column of tableColumns) {
-    const cell = tr.insertCell();
-    const value = column.read(r);
-    if (column.key === 'board' && manager) {
-      const button = el('button');
-      button.textContent = display(value);
-      button.onclick = () => openRow(r);
-      cell.append(button);
-    } else {
-      cell.textContent = display(value);
+
+for (const input of [
+  inputs.trials,
+  consoleInput,
+  pinInput
+]) {
+  input.addEventListener('input', validateCounts);
+}
+
+// 繪製表格
+
+function draw() {
+
+  const visible = matchingRows();
+  const body = q('tbody');
+
+  body.replaceChildren();
+
+  if (!visible.length) {
+
+    const cell = body.insertRow().insertCell();
+
+    cell.colSpan = tableColumns.length;
+    cell.className = 'empty';
+
+    cell.textContent = rows.length
+      ? '沒有符合篩選條件的紀錄。'
+      : '尚無已發布的測試紀錄。';
+  }
+
+  visible.sort((a, b) =>
+    b.values[slot.date].localeCompare(
+      a.values[slot.date]
+    )
+  ).forEach(r => {
+
+    const tr = body.insertRow();
+
+    for (const column of tableColumns) {
+
+      const cell = tr.insertCell();
+      const value = column.read(r);
+
+      if (column.key === 'board' && manager) {
+
+        const button = el('button');
+
+        button.textContent = display(value);
+        button.onclick = () => openRow(r);
+
+        cell.append(button);
+
+      } else {
+
+        cell.textContent = display(value);
+      }
+
+      if (column.group && value != null) {
+        cell.className = value > 0 ? 'fail' : 'pass';
+      }
+
+      if (
+        column.group &&
+        value == null &&
+        r.values[slot.result]
+      ) {
+        cell.title = r.values[slot.result];
+      }
+
+      if (column.key === 'rate') {
+        cell.className = 'rate';
+      }
+
+      if (column.key === 'port' && value === '✓') {
+        cell.className = 'port';
+      }
     }
-    if (column.group && value != null) cell.className = value > 0 ? 'fail' : 'pass';
-    if (column.group && value == null && r.values[slot.result]) cell.title = r.values[slot.result];
-    if (column.key === 'rate') cell.className = 'rate';
-    if (column.key === 'port' && value === '✓') cell.className = 'port';
-  }
-  if (r.notes) {
-    const detail = body.insertRow().insertCell();
-    detail.colSpan = tableColumns.length;
-    detail.className = 'run-notes';
-    const label = el('strong');
-    label.textContent = '測試內容　';
-    detail.append(label, document.createTextNode(r.notes));
-  }
-})}
+
+    if (r.notes) {
+
+      const detail = body.insertRow().insertCell();
+
+      detail.colSpan = tableColumns.length;
+      detail.className = 'run-notes';
+
+      const label = el('strong');
+      label.textContent = '測試內容　';
+
+      detail.append(
+        label,
+        document.createTextNode(r.notes)
+      );
+    }
+  });
+}
+
+// 新增及編輯測試
+
 function openRow(r) {
+
   editing = r?.id ?? null;
+
   q('form').reset();
+
   q('#title').textContent = r ? '編輯測試' : '新增測試';
-  for (const [key, input] of Object.entries(inputs)) input.value = r?.values[slot[key]] ?? '';
-  if (!r) inputs.date.value = new Date().toLocaleDateString('sv-SE');
-  const identity = r ? boardInfo(r) : {stage:'', board:''};
+
+  for (const [key, input] of Object.entries(inputs)) {
+    input.value = r?.values[slot[key]] ?? '';
+  }
+
+  if (!r) {
+    inputs.date.value =
+      new Date().toLocaleDateString('sv-SE');
+  }
+
+  const identity = r
+    ? boardInfo(r)
+    : {stage: '', board: ''};
+
   stageInput.value = identity.stage;
   inputs.board.value = identity.board;
-  checks.forEach((input, i) => input.checked = !!r?.ports[i]);
+
+  // 載入既有 FW
+  fwInput.value = r?.fw ?? '';
+
+  checks.forEach((input, i) => {
+    input.checked = !!r?.ports[i];
+  });
+
   q('#notes').value = r?.notes ?? '';
+
   const counts = failureCounts(r);
+
   consoleInput.value = counts?.[0] ?? '';
   pinInput.value = counts?.[1] ?? '';
+
   validateCounts();
+
   q('dialog').showModal();
 }
-q('#add').onclick=()=>openRow();q('#cancel').onclick=()=>q('dialog').close();q('form').onsubmit=e=>{e.preventDefault();validateCounts();if(!q('form').reportValidity())return;
-const counts = formCounts();
-const previous = rows.find(r=>r.id===editing);
-const result = counts ? countedResult(counts) : previous && !failureCounts(previous) ? previous.values[slot.result] : '進行中';
-const values = previous ? [...previous.values] : Array(9).fill('');
-for (const [key, input] of Object.entries(inputs)) values[slot[key]] = input.value.trim();
-values[slot.result] = result;
-let row={id:editing??crypto.randomUUID(),...previous,stage:stageInput.value.trim().toUpperCase(),consoleFails:counts?.[0]??null,pinFails:counts?.[1]??null,values,ports:checks.map(i=>i.checked),notes:q("#notes").value.trim()};let updated=editing?rows.map(r=>r.id===editing?row:r):[row,...rows];let json=JSON.stringify(updated,null,2); const area=document.querySelector('#output');area.value=json;area.hidden=false;area.select();q('dialog').close();rows=updated;draw();document.querySelector('#publish').hidden=false;feedback.textContent='已更新本頁草稿，請完成下方發布步驟。';};
-async function start(){
-try{const resp=await fetch('records.json',{cache:'no-store'});if(!resp.ok)throw Error();rows=await resp.json();
-for (const row of rows) {
-  if (row.values.length === 8) row.values = [...row.values.slice(0, 2), '', ...row.values.slice(2)];
+
+q('#add').onclick = () => openRow();
+
+q('#cancel').onclick = () => {
+  q('dialog').close();
+};
+
+// 儲存測試紀錄與 FW
+
+q('form').onsubmit = e => {
+
+  e.preventDefault();
+
+  validateCounts();
+
+  if (!q('form').reportValidity()) return;
+
+  const counts = formCounts();
+
+  const previous = rows.find(
+    r => r.id === editing
+  );
+
+  const result = counts
+    ? countedResult(counts)
+    : previous && !failureCounts(previous)
+      ? previous.values[slot.result]
+      : '進行中';
+
+  const values = previous
+    ? [...previous.values]
+    : Array(9).fill('');
+
+  for (const [key, input] of Object.entries(inputs)) {
+    values[slot[key]] = input.value.trim();
+  }
+
+  values[slot.result] = result;
+
+  const row = {
+
+    ...previous,
+
+    id: editing ?? crypto.randomUUID(),
+
+    stage: stageInput.value.trim().toUpperCase(),
+
+    // FW 儲存至獨立 JSON 屬性
+    fw: fwInput.value.trim(),
+
+    consoleFails: counts?.[0] ?? null,
+
+    pinFails: counts?.[1] ?? null,
+
+    values,
+
+    ports: checks.map(i => i.checked),
+
+    notes: q('#notes').value.trim()
+  };
+
+  const updated = editing
+    ? rows.map(r => r.id === editing ? row : r)
+    : [row, ...rows];
+
+  const json = JSON.stringify(updated, null, 2);
+
+  const area = q('#output');
+
+  area.value = json;
+  area.hidden = false;
+
+  q('dialog').close();
+
+  rows = updated;
+
+  draw();
+
+  q('#publish').hidden = false;
+
+  feedback.textContent =
+    '已更新本頁草稿，請完成下方發布步驟。';
+};
+
+// 讀取 records.json
+
+async function start() {
+
+  try {
+
+    const resp = await fetch(
+      'records.json',
+      {cache: 'no-store'}
+    );
+
+    if (!resp.ok) throw Error();
+
+    rows = await resp.json();
+
+    for (const row of rows) {
+
+      // 相容舊版資料格式
+      if (row.values.length === 8) {
+
+        row.values = [
+          ...row.values.slice(0, 2),
+          '',
+          ...row.values.slice(2)
+        ];
+      }
+
+      // 舊資料沒有 FW 時自動補空值
+      if (typeof row.fw !== 'string') {
+        row.fw = '';
+      }
+    }
+
+    draw();
+
+    if (manager) {
+
+      q('#add').hidden = false;
+
+      q('small').textContent =
+        '管理草稿：完成後複製完整 JSON，貼入 GitHub 資料檔並提交即可發布。';
+    }
+
+  } catch (error) {
+
+    console.error(error);
+
+    q('small').textContent =
+      '讀取共用資料失敗，請重新整理。';
+  }
 }
-draw();
-if(manager){q('#add').hidden=false;q('small').textContent='管理草稿：完成後複製完整 JSON，貼入 GitHub 資料檔並提交即可發布。';}}
-catch{q('small').textContent='讀取共用資料失敗，請重新整理。';}}
-start()
-</script></html>
+
+start();
+
+</script>
+</body>
+</html>
