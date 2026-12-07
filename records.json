@@ -1,3 +1,4 @@
+
 [
   {
     "id": "aa822d89-ebe8-4118-9b63-0dbe46cdfb73",
@@ -6,206 +7,118 @@
     "consoleFails": 0,
     "pinFails": 0,
     "values": [
-      "2026-12-04",
-      "#237",
-      "",
-      "4GB",
-      "52",
-      "200",
-      "147",
-      "Pass",
-      "N"
+      "2026-12-04", "#237", "", "4GB",
+      "52", "200", "147", "Pass", "N"
     ],
-    "ports": [
-      false,
-      false,
-      true,
-      false
-    ],
+    "ports": [false, false, true, false],
     "notes": ""
   },
   {
     "id": "17475d9d-2cf3-460f-bb47-00c330ff44f7",
-    "fw": "",
+    "stage": "EVT3",
+    "fw": "261201_0712",
     "consoleFails": 25,
     "pinFails": 19,
     "values": [
-      "2026-12-04",
-      "EVT3 #237",
-      "",
-      "4GB",
-      "52",
-      "200",
-      "314",
-      "Console check fail + Pin fail",
-      "N"
+      "2026-12-04", "#237", "", "4GB",
+      "52", "200", "314",
+      "Console check fail + Pin fail", "N"
     ],
-    "ports": [
-      false,
-      false,
-      true,
-      false
-    ],
+    "ports": [false, false, true, false],
     "notes": "33 ohm -> 0 ohm"
   },
   {
     "id": "fb8c446e-5fbb-42ec-b313-6ab681abe118",
-    "fw": "",
+    "stage": "EVT3",
+    "fw": "261201_0712",
     "consoleFails": 42,
     "pinFails": 33,
     "values": [
-      "2026-12-03",
-      "EVT3 #237",
-      "",
-      "4GB",
-      "200",
-      "200",
-      "139",
-      "Console check fail + Pin fail",
-      "N"
+      "2026-12-03", "#237", "", "4GB",
+      "200", "200", "139",
+      "Console check fail + Pin fail", "N"
     ],
-    "ports": [
-      false,
-      false,
-      true,
-      false
-    ],
+    "ports": [false, false, true, false],
     "notes": ""
   },
   {
     "id": "4f6cbb37-53fb-4d30-9c06-fdc27b0c9f54",
+    "stage": "EVT3",
     "fw": "",
     "consoleFails": 16,
     "pinFails": 10,
     "values": [
-      "2026-12-04",
-      "EVT3 #237",
-      "",
-      "4GB",
-      "52",
-      "200",
-      "396",
-      "Console check fail + Pin fail",
-      "N"
+      "2026-12-04", "#237", "", "4GB",
+      "52", "200", "396",
+      "Console check fail + Pin fail", "N"
     ],
-    "ports": [
-      false,
-      false,
-      true,
-      false
-    ],
+    "ports": [false, false, true, false],
     "notes": "33 ohm -> 0 ohm"
   },
   {
     "id": "cbcd34c9-47a5-475e-bf17-8d706a527959",
-    "fw": "",
+    "stage": "EVT3",
+    "fw": "261201_0712",
     "consoleFails": 89,
     "pinFails": 89,
     "values": [
-      "2026-12-01",
-      "EVT3 #237",
-      "",
-      "4GB",
-      "200",
-      "200",
-      "90",
-      "Console check fail + Pin fail",
-      "N"
+      "2026-12-01", "#237", "", "4GB",
+      "200", "200", "90",
+      "Console check fail + Pin fail", "N"
     ],
-    "ports": [
-      false,
-      false,
-      true,
-      false
-    ],
+    "ports": [false, false, true, false],
     "notes": ""
   },
   {
     "id": "69cdf31d-8486-4c75-9765-c4773327b9f6",
+    "stage": "EVT1",
     "fw": "",
+    "consoleFails": 0,
+    "pinFails": 0,
     "values": [
-      "2026-12-01",
-      "EVT1 #36",
-      "",
-      "4GB",
-      "200",
-      "200",
-      "2090",
-      "Pass",
-      "N"
+      "2026-12-01", "#36", "", "4GB",
+      "200", "200", "2090", "Pass", "N"
     ],
-    "ports": [
-      false,
-      false,
-      true,
-      false
-    ],
+    "ports": [false, false, true, false],
     "notes": ""
   },
   {
     "id": "95cc27d0-17cd-4947-a7b9-281e2c65e20c",
+    "stage": "EVT2",
     "fw": "",
+    "consoleFails": 0,
+    "pinFails": 0,
     "values": [
-      "2026-11-27",
-      "EVT2 #217",
-      "",
-      "64GB",
-      "200",
-      "200",
-      "517",
-      "Pass",
-      "N"
+      "2026-11-27", "#217", "", "64GB",
+      "200", "200", "517", "Pass", "N"
     ],
-    "ports": [
-      false,
-      false,
-      true,
-      false
-    ],
+    "ports": [false, false, true, false],
     "notes": ""
   },
   {
     "id": "fa62c7ed-c40f-4eb8-9a8b-83a2d2a100d0",
+    "stage": "EVT2",
     "fw": "",
+    "consoleFails": 0,
+    "pinFails": 0,
     "values": [
-      "2026-11-25",
-      "EVT2 #217",
-      "",
-      "64GB",
-      "200",
-      "200",
-      "226",
-      "Pass",
-      "Y"
+      "2026-11-25", "#217", "", "64GB",
+      "200", "200", "226", "Pass", "Y"
     ],
-    "ports": [
-      true,
-      true,
-      true,
-      true
-    ],
+    "ports": [true, true, true, true],
     "notes": ""
   },
   {
     "id": "18939391-3323-4bf3-a868-d179f215c4a1",
+    "stage": "EVT1",
     "fw": "",
+    "consoleFails": 0,
+    "pinFails": 0,
     "values": [
-      "2026-11-24",
-      "EVT1 #36",
-      "",
-      "4GB",
-      "52",
-      "200",
-      "409",
-      "Pass",
-      "N"
+      "2026-11-24", "#36", "", "4GB",
+      "52", "200", "409", "Pass", "N"
     ],
-    "ports": [
-      false,
-      false,
-      true,
-      true
-    ],
+    "ports": [false, false, true, true],
     "notes": ""
   }
 ]
