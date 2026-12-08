@@ -57,6 +57,11 @@ small{display:block;margin-top:14px;color:#516872}
 .column-filters td{vertical-align:top;padding:6px 8px;background:#f4f7f7}
 .column-filters select{display:block;width:100%;min-width:5rem;max-width:13rem;padding:5px;font-size:14px}
 
+.station-nav{display:flex;gap:4px;margin-top:20px;padding:4px;width:fit-content;background:#dce6e8;border-radius:9px}
+.station-nav a{padding:10px 18px;color:#294852;text-decoration:none;border-radius:6px;font-weight:600}
+.station-nav a[aria-current="page"]{background:#173b46;color:white}
+.station-nav a:focus-visible{outline:2px solid #477d32;outline-offset:2px}
+.station-nav + article{margin-top:14px}
 @media(max-width:700px){
   main{padding:24px 12px}
   .grid{gap:8px}
@@ -74,10 +79,15 @@ small{display:block;margin-top:14px;color:#516872}
 
 <h1>Power Cycle <span>測試看板</span></h1>
 
+<nav class="station-nav" aria-label="Power Cycle 站點">
+  <a href="#station-1">站點一</a>
+  <a href="#station-2">站點二</a>
+</nav>
+
 <article>
 
 <div class="bar">
-  <h2>測試紀錄</h2>
+  <h2 id="station-heading">站點一 · 測試紀錄</h2>
   <div class="actions">
     <button id="share" type="button">複製看板連結</button>
     <button id="add" class="add" hidden>新增測試</button>
@@ -114,7 +124,7 @@ small{display:block;margin-top:14px;color:#516872}
 <h2>發布更新</h2>
 
 <p>
-先複製草稿，再用有寫入權限的 GitHub 帳號開啟資料檔。
+草稿包含兩個站點的紀錄。先複製完整草稿，再用有寫入權限的 GitHub 帳號開啟資料檔。
 全選並貼上，按 Commit changes 提交。
 </p>
 
@@ -371,7 +381,33 @@ const filterControls = [];
 
 let optionsForRows;
 let resultGroup;
+let allRecords = [];
 let rows = [];
+let station = 1;
+const stationNames = {1: '站點一', 2: '站點二'};
+
+function recordStation(row) {
+  return Number(row.station ?? 1);
+}
+
+function selectStation() {
+  station = location.hash === '#station-2' ? 2 : 1;
+  for (const link of document.querySelectorAll('.station-nav a')) {
+    if (link.hash === '#station-' + station) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  q('#station-heading').textContent = stationNames[station] + ' · 測試紀錄';
+  if (q('dialog').open) q('dialog').close();
+  for (const {control} of filterControls) control.value = '';
+  q('#note-query').value = '';
+  feedback.textContent = '';
+  refreshStationRows();
+}
+
+function refreshStationRows() {
+  rows = allRecords.filter(row => recordStation(row) === station);
+  draw();
+}
 let editing = null;
 
 // 建立表格標題與篩選器
@@ -533,8 +569,8 @@ async function copyText(text, message) {
 q('#share').onclick = () => {
 
   copyText(
-    new URL('./', location.href).href,
-    '已複製公開看板連結。'
+    location.origin + location.pathname + '#station-' + station,
+    '已複製' + stationNames[station] + '的公開連結。'
   );
 };
 
@@ -784,7 +820,7 @@ function openRow(r) {
 
   q('form').reset();
 
-  q('#title').textContent = r ? '編輯測試' : '新增測試';
+  q('#title').textContent = stationNames[station] + ' · ' + (r ? '編輯測試' : '新增測試');
 
   for (const [key, input] of Object.entries(inputs)) {
 
@@ -876,6 +912,7 @@ q('form').onsubmit = e => {
     ...previous,
 
     id: editing ?? crypto.randomUUID(),
+    station,
 
     stage: stageInput.value.trim().toUpperCase(),
 
@@ -894,9 +931,9 @@ q('form').onsubmit = e => {
 
   const updated = editing
 
-    ? rows.map(r => r.id === editing ? row : r)
+    ? allRecords.map(r => r === previous ? row : r)
 
-    : [row, ...rows];
+    : [row, ...allRecords];
 
   const json = JSON.stringify(updated, null, 2);
 
@@ -908,9 +945,8 @@ q('form').onsubmit = e => {
 
   q('dialog').close();
 
-  rows = updated;
-
-  draw();
+  allRecords = updated;
+  refreshStationRows();
 
   q('#publish').hidden = false;
 
@@ -931,9 +967,9 @@ async function start() {
 
     if (!resp.ok) throw Error();
 
-    rows = await resp.json();
+    allRecords = await resp.json();
 
-    for (const row of rows) {
+    for (const row of allRecords) {
 
       if (row.values.length === 8) {
 
@@ -950,7 +986,7 @@ async function start() {
       }
     }
 
-    draw();
+    refreshStationRows();
 
     if (manager) {
 
@@ -969,6 +1005,8 @@ async function start() {
   }
 }
 
+window.addEventListener('hashchange', selectStation);
+selectStation();
 start();
 
 </script>
