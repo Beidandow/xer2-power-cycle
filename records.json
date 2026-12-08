@@ -4,11 +4,11 @@
     "id": "f6b2e719-8c43-4d21-a705-9e3f624b108d",
     "stage": "EVT3",
     "fw": "261207_1025",
-    "consoleFails": 0,
+    "consoleFails": 8,
     "pinFails": 0,
     "values": [
       "2026-12-07", "#237", "", "4GB",
-      "52", "200", "", "Pass", "N"
+      "52", "200", "262", "Pass", "N"
     ],
     "ports": [false, false, true, false],
     "notes": ""
