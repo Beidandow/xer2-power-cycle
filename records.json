@@ -51,7 +51,7 @@
       "Console check fail + Pin fail", "N"
     ],
     "ports": [false, false, true, false],
-    "notes": "33 ohm -> 0 ohm"
+    "notes": "R412 emmc clk resistor 33 ohm -> 0 ohm"
   },
   {
     "id": "fb8c446e-5fbb-42ec-b313-6ab681abe118",
@@ -79,7 +79,7 @@
       "Console check fail + Pin fail", "N"
     ],
     "ports": [false, false, true, false],
-    "notes": "33 ohm -> 0 ohm"
+    "notes": "R412 emmc clk resistor 33 ohm -> 0 ohm"
   },
   {
     "id": "cbcd34c9-47a5-475e-bf17-8d706a527959",
