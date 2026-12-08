@@ -133,18 +133,5 @@
     ],
     "ports": [true, true, true, true],
     "notes": ""
-  },
-  {
-    "id": "18939391-3323-4bf3-a868-d179f215c4a1",
-    "stage": "EVT1",
-    "fw": "261201_0712",
-    "consoleFails": 0,
-    "pinFails": 0,
-    "values": [
-      "2026-11-24", "#36", "", "4GB",
-      "52", "200", "409", "Pass", "N"
-    ],
-    "ports": [false, false, true, true],
-    "notes": ""
   }
 ]
