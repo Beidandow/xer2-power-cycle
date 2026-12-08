@@ -43,8 +43,8 @@
     "id": "17475d9d-2cf3-460f-bb47-00c330ff44f7",
     "stage": "EVT3",
     "fw": "261201_0712",
-    "consoleFails": 25,
-    "pinFails": 19,
+    "consoleFails": 12,
+    "pinFails": 8,
     "values": [
       "2026-12-04", "#237", "", "4GB",
       "52", "200", "314",
@@ -132,6 +132,19 @@
       "200", "200", "226", "Pass", "Y"
     ],
     "ports": [true, true, true, true],
+    "notes": ""
+  },
+  {
+    "id": "d8903260-287a-489a-bd4d-c1f7ef97b1be",
+    "stage": "EVT1",
+    "fw": "261201_0937",
+    "consoleFails": 0,
+    "pinFails": 0,
+    "values": [
+      "2026-11-25", "#217", "", "4GB",
+      "200", "200", "409", "Pass", "N"
+    ],
+    "ports": [false, false, true, true],
     "notes": ""
   }
 ]
