@@ -54,8 +54,18 @@ small{display:block;margin-top:14px;color:#516872}
 .filter-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 18px 14px}
 .filter-bar input{max-width:100%}
 .filter-bar output{color:#506570}
-.column-filters td{vertical-align:top;padding:6px 8px;background:#f4f7f7}
-.column-filters select{display:block;width:100%;min-width:5rem;max-width:13rem;padding:5px;font-size:14px}
+.header-filter{position:relative;display:inline-flex;align-items:center;gap:.4em;min-height:32px;cursor:pointer}
+.header-filter::after{content:'';width:.42em;height:.42em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.header-filter select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.header-filter:focus-within{outline:2px solid #46774c;outline-offset:3px}
+.header-filter.active,#note-filter.active{color:#215b36;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+th:has(.header-filter){padding-block:5px}
+#note-popover{border:1px solid #a9b9bc;border-radius:8px;color:inherit;padding:16px}
+#auth-area{margin-top:16px;font-size:14px}
+#auth-area label{display:grid;gap:4px}
+#save-status{color:#8e3417;white-space:pre-wrap}
+dialog{max-height:92dvh;overflow-y:auto}
+@media(max-width:700px){.bar{align-items:flex-start;flex-wrap:wrap}}
 
 .station-nav{display:flex;gap:4px;margin-top:20px;padding:4px;width:fit-content;background:#dce6e8;border-radius:9px}
 .station-nav a{padding:10px 18px;color:#294852;text-decoration:none;border-radius:6px;font-weight:600}
@@ -90,15 +100,13 @@ small{display:block;margin-top:14px;color:#516872}
   <h2 id="station-heading">站點一 · 測試紀錄</h2>
   <div class="actions">
     <button id="share" type="button">複製看板連結</button>
-    <button id="add" class="add" hidden>新增測試</button>
+    <button id="add" type="button" class="add" disabled>新增測試</button>
   </div>
 </div>
 
 <div class="filter-bar">
-  <label>
-    備註
-    <input id="note-query" type="search" placeholder="搜尋備註">
-  </label>
+  <button id="note-filter" type="button" popovertarget="note-popover">備註 ▾</button>
+  <div id="note-popover" popover><label>搜尋備註 <input id="note-query" type="search" placeholder="輸入關鍵字"></label></div>
   <button id="clear-filters" type="button" disabled>清除篩選</button>
   <output id="match-count" aria-live="polite"></output>
 </div>
@@ -108,7 +116,6 @@ small{display:block;margin-top:14px;color:#516872}
 <thead>
   <tr id="heads"></tr>
   <tr id="result-heads"></tr>
-  <tr class="column-filters" id="filters"></tr>
 </thead>
 <tbody></tbody>
 </table>
@@ -116,29 +123,9 @@ small{display:block;margin-top:14px;color:#516872}
 
 </article>
 
-<small>公開唯讀看板。</small>
+<small>瀏覽免登入。維護者可按「新增測試」寫入目前站點。</small>
 <p id="feedback" role="status" aria-live="polite"></p>
 
-<section id="publish" hidden>
-
-<h2>發布更新</h2>
-
-<p>
-草稿包含兩個站點的紀錄。先複製完整草稿，再用有寫入權限的 GitHub 帳號開啟資料檔。
-全選並貼上，按 Commit changes 提交。
-</p>
-
-<button id="copy" type="button">複製完整草稿</button>
-
-<textarea id="output" hidden readonly rows="6"
-aria-label="待發布資料"></textarea>
-
-<a target="_blank" rel="noopener"
-href="https://github.com/Beidandow/xer2-power-cycle/edit/main/records.json">
-開啟 GitHub 資料檔
-</a>
-
-</section>
 </main>
 
 <dialog>
@@ -178,9 +165,18 @@ inputmode="numeric" placeholder="未填">
 placeholder="輸入測試備註、異常現象或硬體修改內容"></textarea>
 </label>
 
+<div id="auth-area">
+  <label>GitHub 維護權杖
+    <input id="write-token" type="password" autocomplete="off" spellcheck="false" required>
+  </label>
+  <p>選取儲存庫 <b>xer2-power-cycle</b>，授予 Contents 讀寫權限。權杖僅供此分頁使用。
+    <a href="https://github.com/settings/personal-access-tokens/new?name=XER2+Power+Cycle&amp;target_name=Beidandow&amp;contents=write" target="_blank" rel="noopener noreferrer">建立細粒度權杖</a>
+  </p>
+</div>
+<p id="save-status" role="status" aria-live="polite"></p>
 <footer>
   <button type="button" id="cancel">取消</button>
-  <button class="add">套用至草稿</button>
+  <button id="save" class="add" type="submit">儲存測試</button>
 </footer>
 
 </form>
@@ -397,7 +393,7 @@ function selectStation() {
     else link.removeAttribute('aria-current');
   }
   q('#station-heading').textContent = stationNames[station] + ' · 測試紀錄';
-  if (q('dialog').open) q('dialog').close();
+  if (q('dialog').open && !saving) q('dialog').close();
   for (const {control} of filterControls) control.value = '';
   q('#note-query').value = '';
   feedback.textContent = '';
@@ -417,7 +413,7 @@ for (const column of tableColumns) {
   const head = el('th');
 
   head.scope = 'col';
-  head.textContent = column.name;
+
 
   if (column.group) {
 
@@ -442,7 +438,10 @@ for (const column of tableColumns) {
     q('#heads').append(head);
   }
 
-  const cell = el('td');
+  const label = el('label');
+  label.className = 'header-filter';
+  const caption = el('span');
+  caption.textContent = column.name;
   const control = el('select');
 
   control.setAttribute(
@@ -450,8 +449,8 @@ for (const column of tableColumns) {
     '篩選 ' + column.name
   );
 
-  cell.append(control);
-  q('#filters').append(cell);
+  label.append(caption, control);
+  head.append(label);
 
   const read = row => {
 
@@ -465,6 +464,7 @@ for (const column of tableColumns) {
   filterControls.push({
     control,
     read,
+    label, caption, name: column.name,
     placeholder: '全部'
   });
 
@@ -507,12 +507,19 @@ function matchingRows() {
 
   updateFilterOptions();
 
+  for (const {label, caption, name, control} of filterControls) {
+    caption.textContent = control.value ? name + ' · ' + control.value : name;
+    label.classList.toggle('active', Boolean(control.value));
+  }
   const active = filterControls.filter(
     ({control}) => control.value !== ''
   );
 
   const query = q('#note-query')
     .value.trim().toLowerCase();
+
+  q('#note-filter').textContent = query ? '備註 · ' + q('#note-query').value.trim() + ' ▾' : '備註 ▾';
+  q('#note-filter').classList.toggle('active', Boolean(query));
 
   const filtered = rows.filter(row =>
 
@@ -574,15 +581,11 @@ q('#share').onclick = () => {
   );
 };
 
-q('#copy').onclick = () => {
-
-  copyText(
-    q('#output').value,
-    '已複製完整草稿，請貼入 GitHub 資料檔並提交。'
-  );
-};
-
-const manager = location.search === '?manage';
+let manager = location.search === '?manage';
+let accessToken = '';
+let draftId;
+let saving = false;
+const dataEndpoint = 'https://api.github.com/repos/Beidandow/xer2-power-cycle/contents/records.json';
 
 const consoleInput = q('#console-count');
 const pinInput = q('#pin-count');
@@ -816,9 +819,14 @@ function draw() {
 
 function openRow(r) {
 
+  if (saving) return;
   editing = r?.id ?? null;
+  draftId = editing ?? crypto.randomUUID();
 
   q('form').reset();
+  q('#auth-area').hidden = Boolean(accessToken);
+  q('#write-token').required = !accessToken;
+  q('#save-status').textContent = '';
 
   q('#title').textContent = stationNames[station] + ' · ' + (r ? '編輯測試' : '新增測試');
 
@@ -863,6 +871,8 @@ function openRow(r) {
 
 q('#add').onclick = () => openRow();
 
+q('dialog').addEventListener('close', () => { q('#write-token').value = ''; });
+
 q('#cancel').onclick = () => {
 
   q('dialog').close();
@@ -870,13 +880,13 @@ q('#cancel').onclick = () => {
 
 // 儲存測試草稿
 
-q('form').onsubmit = e => {
+q('form').onsubmit = async e => {
 
   e.preventDefault();
 
   validateCounts();
 
-  if (!q('form').reportValidity()) return;
+  if (saving || !q('form').reportValidity()) return;
 
   const counts = formCounts();
 
@@ -911,7 +921,7 @@ q('form').onsubmit = e => {
 
     ...previous,
 
-    id: editing ?? crypto.randomUUID(),
+    id: draftId,
     station,
 
     stage: stageInput.value.trim().toUpperCase(),
@@ -929,79 +939,129 @@ q('form').onsubmit = e => {
     notes: q('#notes').value.trim()
   };
 
-  const updated = editing
+  const token = accessToken || q('#write-token').value.trim();
+  if (!token) {
+    q('#save-status').textContent = '請輸入維護權杖。';
+    return;
+  }
 
-    ? allRecords.map(r => r === previous ? row : r)
-
-    : [row, ...allRecords];
-
-  const json = JSON.stringify(updated, null, 2);
-
-  const area = q('#output');
-
-  area.value = json;
-
-  area.hidden = false;
-
-  q('dialog').close();
-
-  allRecords = updated;
-  refreshStationRows();
-
-  q('#publish').hidden = false;
-
-  feedback.textContent =
-    '已更新本頁草稿，請完成下方發布步驟。';
+  saving = true;
+  q('#save').disabled = true;
+  q('#cancel').disabled = true;
+  q('#save-status').textContent = '正在儲存…';
+  try {
+    const saved = await saveRecord(row, previous, token);
+    allRecords = saved.map(normalizeRow);
+    accessToken = token;
+    q('#write-token').value = '';
+    manager = true;
+    q('dialog').close();
+    q('#note-query').value = '';
+    for (const {control} of filterControls) control.value = '';
+    refreshStationRows();
+    feedback.textContent = stationNames[row.station] + '的測試紀錄已儲存。';
+  } catch (error) {
+    if ([401, 403, 404].includes(error.status)) {
+      accessToken = '';
+      q('#write-token').value = '';
+      q('#auth-area').hidden = false;
+      q('#write-token').required = true;
+    }
+    q('#save-status').textContent = error.message;
+  } finally {
+    saving = false;
+    q('#save').disabled = false;
+    q('#cancel').disabled = false;
+  }
 };
 
-// 讀取 JSON 資料
+q('dialog').addEventListener('cancel', event => {
+  if (saving) event.preventDefault();
+});
+
+function normalizeRow(row) {
+  const values = row.values.length === 8
+    ? [...row.values.slice(0, 2), '', ...row.values.slice(2)]
+    : row.values;
+  return {...row, values, fw: typeof row.fw === 'string' ? row.fw : ''};
+}
+
+async function githubRequest(url, token, options = {}) {
+  const headers = {Accept: 'application/vnd.github+json'};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  if (options.body) headers['Content-Type'] = 'application/json';
+  let response;
+  try {
+    response = await fetch(url, {...options, headers, cache: 'no-store', redirect: 'error'});
+  } catch {
+    throw Error('無法確認 GitHub 回應，請檢查連線後重試。');
+  }
+  if (response.ok) return response.json();
+  const messages = {
+    401: '權杖無效或已過期，請重新輸入。',
+    403: 'GitHub 拒絕存取。請確認權杖有此儲存庫的 Contents 讀寫權限，或稍後再試。',
+    404: '找不到資料檔，請確認權杖可存取 xer2-power-cycle。',
+    409: '資料剛有其他更新，請再按一次儲存。',
+    422: 'GitHub 無法接受此次寫入，請確認權杖及 main 分支的寫入規則。'
+  };
+  const error = Error(messages[response.status] || 'GitHub 回應錯誤（' + response.status + '），請稍後重試。');
+  error.status = response.status;
+  throw error;
+}
+
+async function readSource(token) {
+  const file = await githubRequest(dataEndpoint + '?ref=main', token);
+  if (file.encoding !== 'base64' || !file.content || !file.sha) throw Error('無法辨識資料檔格式。');
+  const bytes = Uint8Array.from(atob(file.content), char => char.charCodeAt(0));
+  const records = JSON.parse(new TextDecoder().decode(bytes));
+  if (!Array.isArray(records)) throw Error('測試紀錄格式錯誤。');
+  return {records, sha: file.sha};
+}
+
+async function saveRecord(row, original, token) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const {records, sha} = await readSource(token);
+    const index = records.findIndex(item => item.id === row.id);
+    if (index >= 0 && JSON.stringify(records[index]) === JSON.stringify(row)) return records;
+    if (original) {
+      if (index < 0 || JSON.stringify(normalizeRow(records[index])) !== JSON.stringify(original)) {
+        throw Error('這筆紀錄已由其他人更新，請重新整理後再編輯。');
+      }
+      records[index] = row;
+    } else {
+      if (index >= 0) throw Error('此紀錄已寫入且內容有異動，請重新整理後查看。');
+      records.unshift(row);
+    }
+    const bytes = new TextEncoder().encode(JSON.stringify(records, null, 2) + '\n');
+    const content = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+    try {
+      await githubRequest(dataEndpoint, token, {method: 'PUT', body: JSON.stringify({
+        message: (original ? '更新' : '新增') + stationNames[row.station] + '測試紀錄',
+        branch: 'main', sha, content
+      })});
+      return records;
+    } catch (error) {
+      if (error.status !== 409 || attempt === 1) throw error;
+    }
+  }
+}
 
 async function start() {
-
   try {
-
-    const resp = await fetch(
-      'records.json',
-      {cache:'no-store'}
-    );
-
-    if (!resp.ok) throw Error();
-
-    allRecords = await resp.json();
-
-    for (const row of allRecords) {
-
-      if (row.values.length === 8) {
-
-        row.values = [
-          ...row.values.slice(0, 2),
-          '',
-          ...row.values.slice(2)
-        ];
-      }
-
-      if (typeof row.fw !== 'string') {
-
-        row.fw = '';
-      }
+    let records;
+    try {
+      ({records} = await readSource());
+    } catch {
+      const response = await fetch('records.json', {cache: 'no-store'});
+      if (!response.ok) throw Error();
+      records = await response.json();
+      q('small').textContent = '目前顯示最近一次部署的資料。';
     }
-
+    allRecords = records.map(normalizeRow);
     refreshStationRows();
-
-    if (manager) {
-
-      q('#add').hidden = false;
-
-      q('small').textContent =
-        '管理草稿：完成後複製完整 JSON，貼入 GitHub 資料檔並提交即可發布。';
-    }
-
-  } catch (error) {
-
-    console.error(error);
-
-    q('small').textContent =
-      '讀取共用資料失敗，請重新整理。';
+    q('#add').disabled = false;
+  } catch {
+    q('small').textContent = '讀取共用資料失敗，請重新整理。';
   }
 }
 
