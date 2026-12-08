@@ -61,7 +61,7 @@
     "pinFails": 33,
     "values": [
       "2026-12-03", "#237", "", "4GB",
-      "200", "200", "139",
+      "52", "200", "139",
       "Console check fail + Pin fail", "N"
     ],
     "ports": [false, false, true, false],
