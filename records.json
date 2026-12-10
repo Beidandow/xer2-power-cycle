@@ -97,7 +97,7 @@
       "52",
       "200",
       "274",
-      "Pass",
+      "Console check fail",
       "N"
     ],
     "ports": [
@@ -107,7 +107,9 @@
       false
     ],
     "notes": "",
-    "no": 10
+    "no": 10,
+    "station": 1,
+    "linkFails": 0
   },
   {
     "id": "db212dc6-9020-4461-8adf-3e56dfbd0544",
