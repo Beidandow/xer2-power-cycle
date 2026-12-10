@@ -179,6 +179,8 @@ td{font-size:13px;padding:5px 3px;line-height:1.25;white-space:nowrap}
 .no-column{min-width:35px}
 .header-filter{min-height:20px;gap:3px;max-width:none;white-space:nowrap;flex-wrap:nowrap}
 .header-filter span{min-width:max-content;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+/* Port 表頭固定兩行，其他表頭維持單行 */
+.header-filter.port-header span{white-space:pre;text-align:center;line-height:1.2}
 .header-filter::after{flex-shrink:0}
 th:has(.header-filter){padding-block:3px}
 .notes-column{min-width:95px;max-width:180px;font-size:12px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -399,10 +401,10 @@ const slot = {
 };
 
 const ports = [
-  'P1 · 1G',
-  'P2 · 1G',
-  'P3 · 2.5G',
-  'P4 · 2.5G'
+  'Port1 · 1G',
+  'Port2 · 1G',
+  'Port3 · 2.5G',
+  'Port4 · 2.5G'
 ];
 
 const fields = [
@@ -833,9 +835,12 @@ for (const column of tableColumns) {
 
   const label = el('label');
   label.className = 'header-filter';
+  if (column.key === 'port') label.classList.add('port-header');
 
   const caption = el('span');
-  caption.textContent = column.name;
+  caption.textContent = column.key === 'port'
+    ? column.name.replace(' · ', '\n')
+    : column.name;
 
   const control = el('select');
 
@@ -917,9 +922,12 @@ function matchingRows() {
   for (const {label, caption, name, control}
        of filterControls) {
 
-    caption.textContent = control.value
-      ? name + ' · ' + control.value
+    const heading = label.classList.contains('port-header')
+      ? name.replace(' · ', '\n')
       : name;
+    caption.textContent = control.value
+      ? heading + ' · ' + control.value
+      : heading;
 
     label.classList.toggle(
       'active',
