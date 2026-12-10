@@ -47,21 +47,17 @@ td.empty{text-align:center;padding:54px;color:#5d7278}
 .pass{color:#357338}
 
 /* No. 編號欄位 */
-
 .no-column{
   text-align:center;
   min-width:65px;
   font-weight:700;
   font-variant-numeric:tabular-nums;
 }
-
 td.no-column{
   color:#355b67;
   background:#f4f8f9;
 }
-
 /* 最右側備註欄位 */
-
 .notes-column{
   min-width:250px;
   max-width:400px;
@@ -72,11 +68,9 @@ td.no-column{
   line-height:1.6;
   text-align:left;
 }
-
 td.notes-column{
   color:#355b67;
 }
-
 dialog{
   width:min(580px,96vw);
   padding:24px;
@@ -84,7 +78,6 @@ dialog{
   max-height:92dvh;
   overflow-y:auto;
 }
-
 dialog::backdrop{background:#122e3980}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
 .grid label{display:grid;gap:5px;font-size:14px}
@@ -135,7 +128,6 @@ th:has(.header-filter){padding-block:5px}
 </head>
 
 <body>
-
 <header>
   <b>XER2</b> 硬體驗證工作台
 </header>
@@ -145,36 +137,26 @@ th:has(.header-filter){padding-block:5px}
 <h1>Power Cycle <span>測試看板</span></h1>
 
 <article>
-
 <div class="bar">
-
   <h2>測試紀錄</h2>
-
   <div class="actions">
-
     <button id="share" type="button">
       複製看板連結
     </button>
-
     <button id="manage" type="button">
       顯示維護工具
     </button>
-
     <button id="add" type="button" class="add" disabled>
       新增測試
     </button>
-
   </div>
-
 </div>
 
-<div class="filter-bar">
-
+  <div class="filter-bar">
   <button id="note-filter" type="button"
     popovertarget="note-popover">
     備註 ▾
   </button>
-
   <div id="note-popover" popover>
 
     <label>
