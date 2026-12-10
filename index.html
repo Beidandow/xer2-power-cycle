@@ -32,7 +32,26 @@ td.empty{text-align:center;padding:54px;color:#5d7278}
 .port{color:#397334;font-weight:bold}
 .fail{color:#a04421}
 .pass{color:#357338}
-dialog{width:min(580px,96vw);padding:24px;color:inherit;max-height:92dvh;overflow-y:auto}
+
+/* No. 編號欄位 */
+.no-column{
+  text-align:center;
+  min-width:65px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+td.no-column{
+  color:#355b67;
+  background:#f4f8f9;
+}
+
+dialog{
+  width:min(580px,96vw);
+  padding:24px;
+  color:inherit;
+  max-height:92dvh;
+  overflow-y:auto;
+}
 dialog::backdrop{background:#122e3980}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
 .grid label{display:grid;gap:5px;font-size:14px}
@@ -87,28 +106,39 @@ th:has(.header-filter){padding-block:5px}
 
 <div class="bar">
   <h2>測試紀錄</h2>
+
   <div class="actions">
     <button id="share" type="button">複製看板連結</button>
     <button id="manage" type="button">顯示維護工具</button>
-    <button id="add" type="button" class="add" disabled>新增測試</button>
+    <button id="add" type="button" class="add" disabled>
+      新增測試
+    </button>
   </div>
 </div>
 
 <div class="filter-bar">
-  <button id="note-filter" type="button" popovertarget="note-popover">備註 ▾</button>
+
+  <button id="note-filter" type="button"
+    popovertarget="note-popover">備註 ▾</button>
 
   <div id="note-popover" popover>
     <label>
       搜尋備註
-      <input id="note-query" type="search" placeholder="輸入關鍵字">
+      <input id="note-query" type="search"
+        placeholder="輸入關鍵字">
     </label>
   </div>
 
-  <button id="clear-filters" type="button" disabled>清除篩選</button>
+  <button id="clear-filters" type="button" disabled>
+    清除篩選
+  </button>
+
   <output id="match-count" aria-live="polite"></output>
+
 </div>
 
 <div class="scroll">
+
 <table>
 <thead>
   <tr id="heads"></tr>
@@ -116,11 +146,15 @@ th:has(.header-filter){padding-block:5px}
 </thead>
 <tbody></tbody>
 </table>
+
 </div>
 
 </article>
 
-<small>瀏覽免登入。新增、編輯與刪除須使用 GitHub 維護權杖。</small>
+<small>
+瀏覽免登入。新增、編輯與刪除須使用 GitHub 維護權杖。
+</small>
+
 <p id="feedback" role="status" aria-live="polite"></p>
 
 </main>
@@ -138,14 +172,14 @@ th:has(.header-filter){padding-block:5px}
 
 <label>
 Console fail（次）
-<input id="console-count" type="number" min="0" step="1"
-inputmode="numeric" placeholder="未填">
+<input id="console-count" type="number"
+min="0" step="1" inputmode="numeric" placeholder="未填">
 </label>
 
 <label>
 Pin fail（次）
-<input id="pin-count" type="number" min="0" step="1"
-inputmode="numeric" placeholder="未填">
+<input id="pin-count" type="number"
+min="0" step="1" inputmode="numeric" placeholder="未填">
 </label>
 
 <output id="rate-preview" aria-live="polite"></output>
@@ -163,30 +197,37 @@ placeholder="輸入測試備註、異常現象或硬體修改內容"></textarea>
 </label>
 
 <div id="auth-area">
+
   <label>
     GitHub 維護權杖
     <input id="write-token" type="password"
-    autocomplete="off" spellcheck="false" required>
+      autocomplete="off" spellcheck="false" required>
   </label>
 
   <p>
     選取儲存庫 <b>xer2-power-cycle</b>，
     授予 Contents 讀寫權限。
     權杖僅供此分頁使用。
+
     <a href="https://github.com/settings/personal-access-tokens/new?name=XER2+Power+Cycle&amp;target_name=Beidandow&amp;contents=write"
-    target="_blank" rel="noopener noreferrer">建立細粒度權杖</a>
+      target="_blank" rel="noopener noreferrer">
+      建立細粒度權杖
+    </a>
   </p>
+
 </div>
 
 <p id="save-status" role="status" aria-live="polite"></p>
 
 <footer>
+
   <button type="button" id="delete" class="danger" hidden>
     刪除此筆紀錄
   </button>
 
   <button type="button" id="cancel">取消</button>
   <button id="save" class="add" type="submit">儲存測試</button>
+
 </footer>
 
 </form>
@@ -261,6 +302,7 @@ for (const [key, name, type] of fields) {
   q('#fields').append(label);
 
   inputs[key] = input;
+
 }
 
 // ==========================================
@@ -306,13 +348,129 @@ function boardInfo(row) {
   const stage = String(row.stage ?? '').trim();
 
   if (legacy) {
+
     return {
       stage: stage || legacy[1].toUpperCase(),
       board: legacy[2]
     };
+
   }
 
   return {stage, board};
+
+}
+
+// ==========================================
+// 固定站點一
+// ==========================================
+
+function recordStation(row) {
+
+  return Number(row.station ?? 1);
+
+}
+
+// ==========================================
+// No. 固定編號管理
+// ==========================================
+
+function validNo(value) {
+
+  const n = Number(value);
+
+  return Number.isSafeInteger(n) && n > 0;
+
+}
+
+function formatNo(value) {
+
+  return validNo(value)
+    ? String(Number(value)).padStart(3, '0')
+    : '—';
+
+}
+
+function highestNo(records) {
+
+  let max = 0;
+
+  for (const row of records) {
+
+    if (recordStation(row) !== 1) continue;
+
+    if (validNo(row.no)) {
+
+      max = Math.max(max, Number(row.no));
+
+    }
+
+    if (validNo(row.noHighWater)) {
+
+      max = Math.max(max, Number(row.noHighWater));
+
+    }
+
+  }
+
+  return max;
+
+}
+
+// 舊紀錄自動補上 No.
+// 保留已存在的編號
+
+function assignRecordNumbers(records) {
+
+  const result = records.map(row => ({...row}));
+
+  const used = new Set();
+
+  let max = highestNo(result);
+
+  for (const row of result) {
+
+    if (recordStation(row) !== 1) continue;
+
+    const n = Number(row.no);
+
+    if (validNo(n) && !used.has(n)) {
+
+      row.no = n;
+      used.add(n);
+
+    } else {
+
+      delete row.no;
+
+    }
+
+  }
+
+  // 由舊紀錄至新紀錄依序補號
+
+  for (let i = result.length - 1; i >= 0; i--) {
+
+    const row = result[i];
+
+    if (recordStation(row) !== 1) continue;
+
+    if (!validNo(row.no)) {
+
+      row.no = ++max;
+
+    }
+
+  }
+
+  return result;
+
+}
+
+// 新增測試時取得下一個編號
+
+function nextRecordNo(records) {
+
+  return highestNo(records) + 1;
 
 }
 
@@ -345,6 +503,14 @@ const fieldColumn = ([key, name]) => ({
 // ==========================================
 
 const tableColumns = [
+
+  // No. 放置在最左側
+
+  {
+    key: 'no',
+    name: 'No.',
+    read: row => formatNo(row.no)
+  },
 
   fieldColumn(fields[0]),
 
@@ -406,32 +572,31 @@ let allRecords = [];
 let rows = [];
 let editing = null;
 
-// ==========================================
-// 固定使用站點一
-// 站點二資料保留，但不顯示
-// ==========================================
-
-const station = 1;
-
-function recordStation(row) {
-  return Number(row.station ?? 1);
-}
-
 function refreshStationRows() {
+
   rows = allRecords.filter(
-    row => recordStation(row) === station
+    row => recordStation(row) === 1
   );
+
   draw();
+
 }
 
 // ==========================================
-// 建立表格標題及篩選器
+// 建立表格標題與篩選器
 // ==========================================
 
 for (const column of tableColumns) {
 
   const head = el('th');
+
   head.scope = 'col';
+
+  if (column.key === 'no') {
+
+    head.className = 'no-column';
+
+  }
 
   if (column.group) {
 
@@ -454,6 +619,7 @@ for (const column of tableColumns) {
   } else {
 
     head.rowSpan = 2;
+
     q('#heads').append(head);
 
   }
@@ -472,6 +638,7 @@ for (const column of tableColumns) {
   );
 
   label.append(caption, control);
+
   head.append(label);
 
   const read = row => {
@@ -485,12 +652,14 @@ for (const column of tableColumns) {
   };
 
   filterControls.push({
+
     control,
     read,
     label,
     caption,
     name: column.name,
     placeholder: '全部'
+
   });
 
   control.addEventListener('change', draw);
@@ -534,11 +703,15 @@ function updateFilterOptions() {
     );
 
     for (const value of values) {
+
       control.add(new Option(value, value));
+
     }
 
     if (values.includes(selected)) {
+
       control.value = selected;
+
     }
 
   }
@@ -611,7 +784,9 @@ q('#note-query').addEventListener('input', draw);
 q('#clear-filters').onclick = () => {
 
   for (const {control} of filterControls) {
+
     control.value = '';
+
   }
 
   q('#note-query').value = '';
@@ -643,7 +818,9 @@ q('#manage').onclick = () => {
   manager = !manager;
 
   if (!manager) {
+
     accessToken = '';
+
   }
 
   draw();
@@ -690,7 +867,9 @@ function failureCounts(row) {
     row.consoleFails >= 0 &&
     row.pinFails >= 0
   ) {
+
     return [row.consoleFails, row.pinFails];
+
   }
 
   return row?.values[slot.result] === 'Pass'
@@ -709,7 +888,9 @@ function failRate(counts, trials) {
     total <= 0 ||
     Math.max(...counts) > total
   ) {
+
     return '—';
+
   }
 
   const percent =
@@ -724,7 +905,9 @@ function failRate(counts, trials) {
 function countedResult([consoleFails, pinFails]) {
 
   if (consoleFails && pinFails) {
+
     return 'Console check fail + Pin fail';
+
   }
 
   if (consoleFails) return 'Console check fail';
@@ -738,12 +921,16 @@ function countedResult([consoleFails, pinFails]) {
 function formCounts() {
 
   if (!consoleInput.value || !pinInput.value) {
+
     return null;
+
   }
 
   return [
+
     consoleInput.valueAsNumber,
     pinInput.valueAsNumber
+
   ];
 
 }
@@ -765,18 +952,23 @@ function validateCounts() {
       message = '請填寫兩項失敗次數，沒有失敗請填 0。';
 
     } else if (
+
       input.value &&
+
       (
         !Number.isSafeInteger(input.valueAsNumber) ||
         input.valueAsNumber < 0
       )
+
     ) {
 
       message = '請輸入非負整數。';
 
     } else if (
+
       input.value &&
       input.valueAsNumber > total
+
     ) {
 
       message = '失敗次數不可大於 Run trials。';
@@ -788,19 +980,27 @@ function validateCounts() {
   }
 
   inputs.trials.setCustomValidity(
+
     hasCounts && !Number.isSafeInteger(total)
+
       ? '請輸入整數 Run trials。'
+
       : ''
+
   );
 
   const valid = [
+
     inputs.trials,
     consoleInput,
     pinInput
+
   ].every(input => input.validity.valid);
 
   q('#rate-preview').textContent =
+
     'Fail rate　' +
+
     (valid ? failRate(formCounts(), total) : '—');
 
 }
@@ -844,16 +1044,22 @@ function draw() {
     cell.className = 'empty';
 
     cell.textContent = rows.length
+
       ? '沒有符合篩選條件的紀錄。'
+
       : '尚無已發布的測試紀錄。';
 
   }
 
+  // 最新日期優先，同日期依 No. 排序
+
   visible.sort((a, b) =>
 
-    b.values[slot.date].localeCompare(
-      a.values[slot.date]
-    )
+    String(b.values[slot.date]).localeCompare(
+      String(a.values[slot.date])
+    ) ||
+
+    Number(b.no) - Number(a.no)
 
   ).forEach(r => {
 
@@ -862,7 +1068,16 @@ function draw() {
     for (const column of tableColumns) {
 
       const cell = tr.insertCell();
+
       const value = column.read(r);
+
+      // No. 欄位樣式
+
+      if (column.key === 'no') {
+
+        cell.className = 'no-column';
+
+      }
 
       if (column.key === 'board' && manager) {
 
@@ -882,9 +1097,7 @@ function draw() {
 
       if (column.group && value != null) {
 
-        cell.className = value > 0
-          ? 'fail'
-          : 'pass';
+        cell.className = value > 0 ? 'fail' : 'pass';
 
       }
 
@@ -899,20 +1112,25 @@ function draw() {
       }
 
       if (column.key === 'rate') {
+
         cell.className = 'rate';
+
       }
 
       if (column.key === 'port' && value === '✓') {
+
         cell.className = 'port';
+
       }
 
     }
 
-    // 維護模式操作按鈕
+    // 維護模式按鈕
 
     if (manager) {
 
       const cell = tr.insertCell();
+
       const button = el('button');
 
       button.type = 'button';
@@ -924,7 +1142,7 @@ function draw() {
 
     }
 
-    // 備註列
+    // 備註
 
     if (r.notes) {
 
@@ -938,8 +1156,10 @@ function draw() {
       label.textContent = '備註　';
 
       detail.append(
+
         label,
         document.createTextNode(r.notes)
+
       );
 
     }
@@ -969,10 +1189,13 @@ function openRow(r) {
   q('#save-status').textContent = '';
 
   q('#title').textContent = r
-    ? '編輯測試'
+
+    ? 'No. ' + formatNo(r.no) + ' · 編輯測試'
+
     : '新增測試';
 
   q('#delete').hidden = !r;
+
   q('#delete').disabled = false;
 
   for (const [key, input] of Object.entries(inputs)) {
@@ -989,7 +1212,9 @@ function openRow(r) {
   }
 
   const identity = r
+
     ? boardInfo(r)
+
     : {stage:'', board:''};
 
   stageInput.value = identity.stage;
@@ -1039,7 +1264,7 @@ q('dialog').addEventListener('cancel', event => {
 });
 
 // ==========================================
-// GitHub API
+// 資料格式相容處理
 // ==========================================
 
 function normalizeRow(row) {
@@ -1055,17 +1280,33 @@ function normalizeRow(row) {
     : row.values;
 
   return {
+
     ...row,
+
     values,
+
     fw: typeof row.fw === 'string' ? row.fw : ''
+
   };
 
 }
 
+function prepareRecords(records) {
+
+  return assignRecordNumbers(records).map(normalizeRow);
+
+}
+
+// ==========================================
+// GitHub API
+// ==========================================
+
 async function githubRequest(url, token, options = {}) {
 
   const headers = {
+
     Accept: 'application/vnd.github+json'
+
   };
 
   if (token) {
@@ -1085,10 +1326,15 @@ async function githubRequest(url, token, options = {}) {
   try {
 
     response = await fetch(url, {
+
       ...options,
+
       headers,
+
       cache: 'no-store',
+
       redirect: 'error'
+
     });
 
   } catch {
@@ -1118,8 +1364,11 @@ async function githubRequest(url, token, options = {}) {
   };
 
   const error = Error(
+
     messages[response.status] ||
+
     'GitHub 回應錯誤（' + response.status + '）'
+
   );
 
   error.status = response.status;
@@ -1131,14 +1380,21 @@ async function githubRequest(url, token, options = {}) {
 async function readSource(token) {
 
   const file = await githubRequest(
+
     dataEndpoint + '?ref=main',
+
     token
+
   );
 
   if (
+
     file.encoding !== 'base64' ||
+
     !file.content ||
+
     !file.sha
+
   ) {
 
     throw Error('無法辨識資料檔格式。');
@@ -1146,12 +1402,17 @@ async function readSource(token) {
   }
 
   const bytes = Uint8Array.from(
+
     atob(file.content),
+
     char => char.charCodeAt(0)
+
   );
 
   const records = JSON.parse(
+
     new TextDecoder().decode(bytes)
+
   );
 
   if (!Array.isArray(records)) {
@@ -1161,8 +1422,11 @@ async function readSource(token) {
   }
 
   return {
+
     records,
+
     sha: file.sha
+
   };
 
 }
@@ -1170,28 +1434,47 @@ async function readSource(token) {
 async function writeRecords(records, sha, token, message) {
 
   const bytes = new TextEncoder().encode(
+
     JSON.stringify(records, null, 2) + '\n'
+
   );
 
   const content = btoa(
+
     Array.from(
+
       bytes,
+
       byte => String.fromCharCode(byte)
+
     ).join('')
+
   );
 
   await githubRequest(
+
     dataEndpoint,
+
     token,
+
     {
+
       method: 'PUT',
+
       body: JSON.stringify({
+
         message,
+
         branch: 'main',
+
         sha,
+
         content
+
       })
+
     }
+
   );
 
   return records;
@@ -1206,56 +1489,120 @@ async function saveRecord(row, original, token) {
 
   for (let attempt = 0; attempt < 2; attempt++) {
 
-    const {records, sha} = await readSource(token);
+    const source = await readSource(token);
+
+    const records = assignRecordNumbers(source.records);
+
+    const sha = source.sha;
 
     const index = records.findIndex(
+
       item => item.id === row.id
+
     );
 
-    if (
-      index >= 0 &&
-      JSON.stringify(records[index]) === JSON.stringify(row)
-    ) {
-
-      return records;
-
-    }
+    let savedRow;
 
     if (original) {
 
+      if (index < 0) {
+
+        throw Error('此紀錄已不存在，請重新整理。');
+
+      }
+
+      savedRow = {
+
+        ...row,
+
+        no: records[index].no
+
+      };
+
       if (
-        index < 0 ||
+        JSON.stringify(normalizeRow(records[index])) ===
+        JSON.stringify(normalizeRow(savedRow))
+      ) {
+
+        return records;
+
+      }
+
+      if (
+
+        recordStation(records[index]) !== 1 ||
+
         JSON.stringify(normalizeRow(records[index])) !==
         JSON.stringify(original)
+
       ) {
 
         throw Error(
+
           '這筆紀錄已由其他人更新，請重新整理後再編輯。'
+
         );
 
       }
 
-      records[index] = row;
+      // 編輯時保留原本的 No.
+
+      records[index] = savedRow;
 
     } else {
 
       if (index >= 0) {
 
+        const candidate = {
+
+          ...row,
+
+          no: records[index].no
+
+        };
+
+        if (
+          recordStation(records[index]) === 1 &&
+          JSON.stringify(normalizeRow(records[index])) ===
+          JSON.stringify(normalizeRow(candidate))
+        ) {
+
+          return records;
+
+        }
+
         throw Error('此紀錄已寫入，請重新整理。');
 
       }
 
-      records.unshift(row);
+      // 新增時自動分配固定 No.
+
+      savedRow = {
+
+        ...row,
+
+        no: nextRecordNo(records)
+
+      };
+
+      records.unshift(savedRow);
 
     }
 
     try {
 
       return await writeRecords(
+
         records,
+
         sha,
+
         token,
-        original ? '更新測試紀錄' : '新增測試紀錄'
+
+        (original ? '更新' : '新增') +
+
+        '測試紀錄 No.' + formatNo(savedRow.no)
+
       );
 
     } catch (error) {
@@ -1287,8 +1634,19 @@ q('form').onsubmit = async e => {
   const counts = formCounts();
 
   const previous = rows.find(
+
     r => r.id === editing
+
   );
+
+  if (editing && !previous) {
+
+    q('#save-status').textContent =
+      '此紀錄已不存在，請重新整理。';
+
+    return;
+
+  }
 
   const result = counts
 
@@ -1339,6 +1697,7 @@ q('form').onsubmit = async e => {
   };
 
   const token =
+
     accessToken || q('#write-token').value.trim();
 
   if (!token) {
@@ -1357,18 +1716,25 @@ q('form').onsubmit = async e => {
   try {
 
     const saved = await saveRecord(
+
       row,
+
       previous,
+
       token
+
     );
 
-    allRecords = saved.map(normalizeRow);
+    allRecords = prepareRecords(saved);
+
+    const savedRow = allRecords.find(
+      item => item.id === draftId
+    );
 
     accessToken = token;
 
     manager = true;
 
-    q('#dialog');
     q('dialog').close();
 
     q('#note-query').value = '';
@@ -1381,7 +1747,11 @@ q('form').onsubmit = async e => {
 
     refreshStationRows();
 
-    feedback.textContent = '測試紀錄已儲存。';
+    feedback.textContent =
+
+      'No. ' + formatNo(savedRow?.no) +
+
+      ' 測試紀錄已儲存。';
 
   } catch (error) {
 
@@ -1403,43 +1773,84 @@ async function deleteRecord(original, token) {
 
   for (let attempt = 0; attempt < 2; attempt++) {
 
-    const {records, sha} = await readSource(token);
+    const source = await readSource(token);
+
+    const records = assignRecordNumbers(source.records);
+
+    const sha = source.sha;
 
     const index = records.findIndex(
+
       item => item.id === original.id
+
     );
 
     if (index < 0) {
 
       throw Error(
+
         '這筆紀錄已不存在，請重新整理。'
+
       );
 
     }
 
     if (
+
       recordStation(records[index]) !== 1 ||
+
       JSON.stringify(normalizeRow(records[index])) !==
+
       JSON.stringify(original)
+
     ) {
 
       throw Error(
+
         '這筆紀錄已異動，請重新整理後再刪除。'
+
       );
 
     }
 
-    // 僅刪除指定 UUID 的單筆紀錄
+    // 記住刪除前的最大編號
+
+    const maxBefore = highestNo(records);
+
+    // 依 UUID 刪除指定紀錄
 
     records.splice(index, 1);
+
+    // 保留最大歷史編號，避免重複使用
+
+    if (highestNo(records) < maxBefore) {
+
+      const remaining = records.find(
+
+        item => recordStation(item) === 1
+
+      );
+
+      if (remaining) {
+
+        remaining.noHighWater = maxBefore;
+
+      }
+
+    }
 
     try {
 
       return await writeRecords(
+
         records,
+
         sha,
+
         token,
-        '刪除測試紀錄 ' + original.id
+
+        '刪除測試紀錄 No.' + formatNo(original.no)
+
       );
 
     } catch (error) {
@@ -1465,17 +1876,21 @@ q('#delete').onclick = async () => {
   if (saving || !manager || !editing) return;
 
   const original = rows.find(
+
     row => row.id === editing
+
   );
 
   if (!original) return;
 
   const token =
+
     accessToken || q('#write-token').value.trim();
 
   if (!token) {
 
     q('#save-status').textContent =
+
       '請先輸入 GitHub 維護權杖。';
 
     q('#write-token').focus();
@@ -1489,6 +1904,8 @@ q('#delete').onclick = async () => {
   const confirmed = window.confirm(
 
     '確定刪除此筆測試紀錄？\n\n' +
+
+    'No.：' + formatNo(original.no) + '\n' +
 
     '測試日期：' + original.values[slot.date] + '\n' +
 
@@ -1507,11 +1924,14 @@ q('#delete').onclick = async () => {
   try {
 
     const saved = await deleteRecord(
+
       original,
+
       token
+
     );
 
-    allRecords = saved.map(normalizeRow);
+    allRecords = prepareRecords(saved);
 
     accessToken = token;
 
@@ -1522,7 +1942,10 @@ q('#delete').onclick = async () => {
     refreshStationRows();
 
     feedback.textContent =
-      '已刪除測試紀錄：' + board;
+
+      '已刪除 No. ' + formatNo(original.no) +
+
+      ' 測試紀錄：' + board;
 
   } catch (error) {
 
@@ -1587,8 +2010,11 @@ async function start() {
     } catch {
 
       const response = await fetch(
+
         'records.json',
+
         {cache: 'no-store'}
+
       );
 
       if (!response.ok) throw Error();
@@ -1596,11 +2022,14 @@ async function start() {
       records = await response.json();
 
       q('small').textContent =
+
         '目前顯示最近一次部署的資料。';
 
     }
 
-    allRecords = records.map(normalizeRow);
+    // 自動補上舊測試紀錄的 No.
+
+    allRecords = prepareRecords(records);
 
     refreshStationRows();
 
@@ -1609,20 +2038,25 @@ async function start() {
   } catch {
 
     q('small').textContent =
+
       '讀取共用資料失敗，請重新整理。';
 
   }
 
 }
 
-// 移除舊站點網址的 Hash
+// 移除舊站點網址 Hash
 
 if (location.hash) {
 
   history.replaceState(
+
     null,
+
     '',
+
     location.pathname + location.search
+
   );
 
 }
