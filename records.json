@@ -73,17 +73,18 @@
       "52",
       "200",
       "382",
-      "Link rate check fail",
+      "Link rate fail",
       "N"
     ],
     "ports": [
       false,
       false,
-      false,
+      true,
       false
     ],
     "notes": "link check fail once : LINK in 5G",
-    "no": 13
+    "no": 13,
+    "testStatus": "completed"
   },
   {
     "id": "589b09b9-e125-4bde-9fbc-314db612372e",
