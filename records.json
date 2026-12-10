@@ -189,7 +189,9 @@
       false
     ],
     "notes": "R412 emmc clk resistor 33 ohm -> 0 ohm",
-    "no": 7
+    "no": 7,
+    "station": 1,
+    "linkFails": 0
   },
   {
     "id": "fb8c446e-5fbb-42ec-b313-6ab681abe118",
