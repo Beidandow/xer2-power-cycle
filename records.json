@@ -23,7 +23,7 @@
       false
     ],
     "notes": "",
-    "no": 13
+    "no": 12
   },
   {
     "id": "7745587e-5ed0-4207-be67-1a5f7bd71fa9",
@@ -49,7 +49,7 @@
       false
     ],
     "notes": "",
-    "no": 12
+    "no": 11
   },
   {
     "id": "f6b2e719-8c43-4d21-a705-9e3f624b108d",
@@ -75,7 +75,7 @@
       false
     ],
     "notes": "",
-    "no": 11
+    "no": 10
   },
   {
     "id": "db212dc6-9020-4461-8adf-3e56dfbd0544",
@@ -101,7 +101,7 @@
       false
     ],
     "notes": "",
-    "no": 10
+    "no": 09
   },
   {
     "id": "aa822d89-ebe8-4118-9b63-0dbe46cdfb73",
@@ -127,7 +127,7 @@
       false
     ],
     "notes": "",
-    "no": 9
+    "no": 08
   },
   {
     "id": "17475d9d-2cf3-460f-bb47-00c330ff44f7",
@@ -153,7 +153,7 @@
       false
     ],
     "notes": "R412 emmc clk resistor 33 ohm -> 0 ohm",
-    "no": 8
+    "no": 07
   },
   {
     "id": "fb8c446e-5fbb-42ec-b313-6ab681abe118",
@@ -179,7 +179,7 @@
       false
     ],
     "notes": "",
-    "no": 7
+    "no": 06
   },
   {
     "id": "4f6cbb37-53fb-4d30-9c06-fdc27b0c9f54",
@@ -205,7 +205,7 @@
       false
     ],
     "notes": "R412 emmc clk resistor 33 ohm -> 0 ohm",
-    "no": 6
+    "no": 05
   },
   {
     "id": "cbcd34c9-47a5-475e-bf17-8d706a527959",
@@ -231,7 +231,7 @@
       false
     ],
     "notes": "",
-    "no": 5
+    "no": 04
   },
   {
     "id": "69cdf31d-8486-4c75-9765-c4773327b9f6",
@@ -257,7 +257,7 @@
       false
     ],
     "notes": "",
-    "no": 4
+    "no": 03
   },
   {
     "id": "95cc27d0-17cd-4947-a7b9-281e2c65e20c",
@@ -283,7 +283,7 @@
       false
     ],
     "notes": "",
-    "no": 3
+    "no": 02
   },
   {
     "id": "fa62c7ed-c40f-4eb8-9a8b-83a2d2a100d0",
@@ -309,6 +309,6 @@
       true
     ],
     "notes": "",
-    "no": 2
+    "no": 01
   }
 ]
