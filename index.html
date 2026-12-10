@@ -25,8 +25,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .danger{background:#fff1ef;color:#a22b20;border-color:#dca39d;font-weight:600}
 #delete{margin-right:auto}
 .scroll{overflow:auto}
-table{border-collapse:collapse;width:100%;white-space:nowrap}
-th,td{font-size:16px;padding:14px 10px;text-align:left;border-top:1px solid #95aab0}
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  white-space:nowrap;
+}
+
+th,td{
+  font-size:16px;
+  padding:14px 10px;
+  text-align:left;
+  border-top:1px solid #95aab0;
+  vertical-align:middle;
+}
+
 th{background:#f4f7f7;color:#506570}
 td.empty{text-align:center;padding:54px;color:#5d7278}
 .port{color:#397334;font-weight:bold}
@@ -34,15 +47,34 @@ td.empty{text-align:center;padding:54px;color:#5d7278}
 .pass{color:#357338}
 
 /* No. 編號欄位 */
+
 .no-column{
   text-align:center;
   min-width:65px;
   font-weight:700;
   font-variant-numeric:tabular-nums;
 }
+
 td.no-column{
   color:#355b67;
   background:#f4f8f9;
+}
+
+/* 最右側備註欄位 */
+
+.notes-column{
+  min-width:250px;
+  max-width:400px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  font-size:14px;
+  line-height:1.6;
+  text-align:left;
+}
+
+td.notes-column{
+  color:#355b67;
 }
 
 dialog{
@@ -52,6 +84,7 @@ dialog{
   max-height:92dvh;
   overflow-y:auto;
 }
+
 dialog::backdrop{background:#122e3980}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
 .grid label{display:grid;gap:5px;font-size:14px}
@@ -61,9 +94,16 @@ footer{padding:18px 0 0;justify-content:flex-end}
 small{display:block;margin-top:14px;color:#516872}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .notes-label{display:grid;gap:6px;margin-top:16px}
-.notes-label textarea{font:inherit;border:1px solid #a9b9bc;border-radius:6px;padding:8px;width:100%;resize:vertical}
-.run-notes{border-top:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:70vw;padding:10px 16px;background:#f6f9f8}
-.run-notes strong{color:#40646d}
+
+.notes-label textarea{
+  font:inherit;
+  border:1px solid #a9b9bc;
+  border-radius:6px;
+  padding:8px;
+  width:100%;
+  resize:vertical;
+}
+
 #feedback:empty{display:none}
 .failure-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .failure-counts label{display:grid;gap:4px}
@@ -83,6 +123,8 @@ th:has(.header-filter){padding-block:5px}
 #auth-area{margin-top:16px;font-size:14px}
 #auth-area label{display:grid;gap:4px}
 #save-status{color:#8e3417;white-space:pre-wrap}
+
+[hidden]{display:none!important}
 
 @media(max-width:700px){
   .bar{align-items:flex-start;flex-wrap:wrap}
@@ -105,28 +147,42 @@ th:has(.header-filter){padding-block:5px}
 <article>
 
 <div class="bar">
+
   <h2>測試紀錄</h2>
 
   <div class="actions">
-    <button id="share" type="button">複製看板連結</button>
-    <button id="manage" type="button">顯示維護工具</button>
+
+    <button id="share" type="button">
+      複製看板連結
+    </button>
+
+    <button id="manage" type="button">
+      顯示維護工具
+    </button>
+
     <button id="add" type="button" class="add" disabled>
       新增測試
     </button>
+
   </div>
+
 </div>
 
 <div class="filter-bar">
 
   <button id="note-filter" type="button"
-    popovertarget="note-popover">備註 ▾</button>
+    popovertarget="note-popover">
+    備註 ▾
+  </button>
 
   <div id="note-popover" popover>
+
     <label>
       搜尋備註
       <input id="note-query" type="search"
         placeholder="輸入關鍵字">
     </label>
+
   </div>
 
   <button id="clear-filters" type="button" disabled>
@@ -140,11 +196,14 @@ th:has(.header-filter){padding-block:5px}
 <div class="scroll">
 
 <table>
+
 <thead>
   <tr id="heads"></tr>
   <tr id="result-heads"></tr>
 </thead>
+
 <tbody></tbody>
+
 </table>
 
 </div>
@@ -160,6 +219,7 @@ th:has(.header-filter){padding-block:5px}
 </main>
 
 <dialog>
+
 <form>
 
 <h2 id="title"></h2>
@@ -187,24 +247,33 @@ min="0" step="1" inputmode="numeric" placeholder="未填">
 </fieldset>
 
 <fieldset id="ports">
+
 <legend>測試 Port（可複選）</legend>
+
 </fieldset>
 
 <label class="notes-label">
+
 備註
+
 <textarea id="notes" maxlength="2000" rows="4"
 placeholder="輸入測試備註、異常現象或硬體修改內容"></textarea>
+
 </label>
 
 <div id="auth-area">
 
   <label>
+
     GitHub 維護權杖
+
     <input id="write-token" type="password"
       autocomplete="off" spellcheck="false" required>
+
   </label>
 
   <p>
+
     選取儲存庫 <b>xer2-power-cycle</b>，
     授予 Contents 讀寫權限。
     權杖僅供此分頁使用。
@@ -213,6 +282,7 @@ placeholder="輸入測試備註、異常現象或硬體修改內容"></textarea>
       target="_blank" rel="noopener noreferrer">
       建立細粒度權杖
     </a>
+
   </p>
 
 </div>
@@ -225,12 +295,18 @@ placeholder="輸入測試備註、異常現象或硬體修改內容"></textarea>
     刪除此筆紀錄
   </button>
 
-  <button type="button" id="cancel">取消</button>
-  <button id="save" class="add" type="submit">儲存測試</button>
+  <button type="button" id="cancel">
+    取消
+  </button>
+
+  <button id="save" class="add" type="submit">
+    儲存測試
+  </button>
 
 </footer>
 
 </form>
+
 </dialog>
 
 <script>
@@ -290,8 +366,10 @@ for (const [key, name, type] of fields) {
     input.type = type;
 
     if (type === 'number') {
+
       input.min = key === 'trials' ? 0 : 0.001;
       input.step = key === 'trials' ? 1 : 'any';
+
     }
 
   }
@@ -399,15 +477,11 @@ function highestNo(records) {
     if (recordStation(row) !== 1) continue;
 
     if (validNo(row.no)) {
-
       max = Math.max(max, Number(row.no));
-
     }
 
     if (validNo(row.noHighWater)) {
-
       max = Math.max(max, Number(row.noHighWater));
-
     }
 
   }
@@ -415,9 +489,6 @@ function highestNo(records) {
   return max;
 
 }
-
-// 舊紀錄自動補上 No.
-// 保留已存在的編號
 
 function assignRecordNumbers(records) {
 
@@ -446,7 +517,7 @@ function assignRecordNumbers(records) {
 
   }
 
-  // 由舊紀錄至新紀錄依序補號
+  // 舊資料由後往前補編號
 
   for (let i = result.length - 1; i >= 0; i--) {
 
@@ -465,8 +536,6 @@ function assignRecordNumbers(records) {
   return result;
 
 }
-
-// 新增測試時取得下一個編號
 
 function nextRecordNo(records) {
 
@@ -499,12 +568,10 @@ const fieldColumn = ([key, name]) => ({
 });
 
 // ==========================================
-// 表格欄位
+// 表格欄位設定
 // ==========================================
 
 const tableColumns = [
-
-  // No. 放置在最左側
 
   {
     key: 'no',
@@ -535,11 +602,13 @@ const tableColumns = [
   ...fields.slice(2, 6).map(fieldColumn),
 
   ...['Console fail（次）', 'Pin fail（次）'].map(
+
     (name, i) => ({
       name,
       group: 'Test result',
       read: row => failureCounts(row)?.[i]
     })
+
   ),
 
   {
@@ -557,7 +626,22 @@ const tableColumns = [
     key: 'port',
     name,
     read: row => row.ports[i] ? '✓' : '—'
-  }))
+  })),
+
+  // 維護操作欄位
+
+  {
+    key: 'operation',
+    name: '維護操作'
+  },
+
+  // 備註固定在表格最右側
+
+  {
+    key: 'notes',
+    name: '備註',
+    read: row => row.notes ?? ''
+  }
 
 ];
 
@@ -568,6 +652,7 @@ const filterControls = [];
 
 let optionsForRows;
 let resultGroup;
+let operationHead;
 let allRecords = [];
 let rows = [];
 let editing = null;
@@ -598,6 +683,26 @@ for (const column of tableColumns) {
 
   }
 
+  if (column.key === 'notes') {
+
+    head.className = 'notes-column';
+
+  }
+
+  // 維護操作不需要篩選器
+
+  if (column.key === 'operation') {
+
+    head.rowSpan = 2;
+    head.textContent = column.name;
+    operationHead = head;
+
+    q('#heads').append(head);
+
+    continue;
+
+  }
+
   if (column.group) {
 
     if (!resultGroup) {
@@ -619,7 +724,6 @@ for (const column of tableColumns) {
   } else {
 
     head.rowSpan = 2;
-
     q('#heads').append(head);
 
   }
@@ -638,7 +742,6 @@ for (const column of tableColumns) {
   );
 
   label.append(caption, control);
-
   head.append(label);
 
   const read = row => {
@@ -665,18 +768,6 @@ for (const column of tableColumns) {
   control.addEventListener('change', draw);
 
 }
-
-// ==========================================
-// 維護操作欄位
-// ==========================================
-
-const operationHead = el('th');
-
-operationHead.scope = 'col';
-operationHead.rowSpan = 2;
-operationHead.textContent = '維護操作';
-
-q('#heads').append(operationHead);
 
 // ==========================================
 // 更新篩選項目
@@ -862,10 +953,12 @@ const pinInput = q('#pin-count');
 function failureCounts(row) {
 
   if (
+
     Number.isSafeInteger(row?.consoleFails) &&
     Number.isSafeInteger(row?.pinFails) &&
     row.consoleFails >= 0 &&
     row.pinFails >= 0
+
   ) {
 
     return [row.consoleFails, row.pinFails];
@@ -883,10 +976,12 @@ function failRate(counts, trials) {
   const total = Number(trials);
 
   if (
+
     !counts ||
     !Number.isSafeInteger(total) ||
     total <= 0 ||
     Math.max(...counts) > total
+
   ) {
 
     return '—';
@@ -1006,9 +1101,11 @@ function validateCounts() {
 }
 
 for (const input of [
+
   inputs.trials,
   consoleInput,
   pinInput
+
 ]) {
 
   input.addEventListener('input', validateCounts);
@@ -1027,8 +1124,13 @@ function draw() {
     ? '隱藏維護工具'
     : '顯示維護工具';
 
-  const columnCount =
-    tableColumns.length + (manager ? 1 : 0);
+  const visibleColumns = tableColumns.filter(
+
+    column => column.key !== 'operation' || manager
+
+  );
+
+  const columnCount = visibleColumns.length;
 
   const visible = matchingRows();
 
@@ -1065,19 +1167,45 @@ function draw() {
 
     const tr = body.insertRow();
 
-    for (const column of tableColumns) {
+    for (const column of visibleColumns) {
 
       const cell = tr.insertCell();
 
+      // 維護操作欄位
+
+      if (column.key === 'operation') {
+
+        const button = el('button');
+
+        button.type = 'button';
+        button.textContent = '編輯／刪除';
+        button.onclick = () => openRow(r);
+
+        cell.append(button);
+
+        continue;
+
+      }
+
       const value = column.read(r);
 
-      // No. 欄位樣式
+      // No. 樣式
 
       if (column.key === 'no') {
 
         cell.className = 'no-column';
 
       }
+
+      // 備註樣式
+
+      if (column.key === 'notes') {
+
+        cell.className = 'notes-column';
+
+      }
+
+      // 維護模式下點擊版號編輯
 
       if (column.key === 'board' && manager) {
 
@@ -1102,9 +1230,11 @@ function draw() {
       }
 
       if (
+
         column.group &&
         value == null &&
         r.values[slot.result]
+
       ) {
 
         cell.title = r.values[slot.result];
@@ -1125,44 +1255,8 @@ function draw() {
 
     }
 
-    // 維護模式按鈕
-
-    if (manager) {
-
-      const cell = tr.insertCell();
-
-      const button = el('button');
-
-      button.type = 'button';
-      button.textContent = '編輯／刪除';
-
-      button.onclick = () => openRow(r);
-
-      cell.append(button);
-
-    }
-
-    // 備註
-
-    if (r.notes) {
-
-      const detail = body.insertRow().insertCell();
-
-      detail.colSpan = columnCount;
-      detail.className = 'run-notes';
-
-      const label = el('strong');
-
-      label.textContent = '備註　';
-
-      detail.append(
-
-        label,
-        document.createTextNode(r.notes)
-
-      );
-
-    }
+    // 備註已整合至最右欄
+    // 不再額外建立備註列
 
   });
 
@@ -1272,9 +1366,11 @@ function normalizeRow(row) {
   const values = row.values.length === 8
 
     ? [
+
         ...row.values.slice(0, 2),
         '',
         ...row.values.slice(2)
+
       ]
 
     : row.values;
@@ -1390,9 +1486,7 @@ async function readSource(token) {
   if (
 
     file.encoding !== 'base64' ||
-
     !file.content ||
-
     !file.sha
 
   ) {
@@ -1520,8 +1614,12 @@ async function saveRecord(row, original, token) {
       };
 
       if (
+
+        recordStation(records[index]) === 1 &&
+
         JSON.stringify(normalizeRow(records[index])) ===
         JSON.stringify(normalizeRow(savedRow))
+
       ) {
 
         return records;
@@ -1545,8 +1643,6 @@ async function saveRecord(row, original, token) {
 
       }
 
-      // 編輯時保留原本的 No.
-
       records[index] = savedRow;
 
     } else {
@@ -1562,9 +1658,12 @@ async function saveRecord(row, original, token) {
         };
 
         if (
+
           recordStation(records[index]) === 1 &&
+
           JSON.stringify(normalizeRow(records[index])) ===
           JSON.stringify(normalizeRow(candidate))
+
         ) {
 
           return records;
@@ -1574,8 +1673,6 @@ async function saveRecord(row, original, token) {
         throw Error('此紀錄已寫入，請重新整理。');
 
       }
-
-      // 新增時自動分配固定 No.
 
       savedRow = {
 
@@ -1800,7 +1897,6 @@ async function deleteRecord(original, token) {
       recordStation(records[index]) !== 1 ||
 
       JSON.stringify(normalizeRow(records[index])) !==
-
       JSON.stringify(original)
 
     ) {
@@ -1813,15 +1909,13 @@ async function deleteRecord(original, token) {
 
     }
 
-    // 記住刪除前的最大編號
-
     const maxBefore = highestNo(records);
 
-    // 依 UUID 刪除指定紀錄
+    // 依 UUID 刪除指定資料
 
     records.splice(index, 1);
 
-    // 保留最大歷史編號，避免重複使用
+    // 保留歷史最大編號
 
     if (highestNo(records) < maxBefore) {
 
@@ -2026,8 +2120,6 @@ async function start() {
         '目前顯示最近一次部署的資料。';
 
     }
-
-    // 自動補上舊測試紀錄的 No.
 
     allRecords = prepareRecords(records);
 
