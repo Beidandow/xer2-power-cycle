@@ -172,16 +172,18 @@ h2{font-size:16px}
 .filter-bar{padding:0 10px 8px;gap:8px}
 .scroll{max-width:100%;overflow-x:auto}
 /* 欄位水平距離：依內容配置，不強制填滿整個容器 */
-table{width:auto;white-space:normal;table-layout:auto}
+table{width:auto;white-space:nowrap;table-layout:auto}
 /* 水平內距可自行微調；上下列距維持原設定 */
-th{font-size:12px;padding:5px 3px;font-weight:600;line-height:1.25}
+th{font-size:11px;padding:5px 4px;font-weight:600;line-height:1.25;white-space:nowrap;word-break:normal;overflow-wrap:normal}
 td{font-size:13px;padding:5px 3px;line-height:1.25;white-space:nowrap}
 .no-column{min-width:35px}
-.header-filter{min-height:20px;gap:3px;max-width:100%}
-.header-filter span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.header-filter{min-height:20px;gap:3px;max-width:none;white-space:nowrap;flex-wrap:nowrap}
+.header-filter span{min-width:max-content;white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .header-filter::after{flex-shrink:0}
 th:has(.header-filter){padding-block:3px}
 .notes-column{min-width:95px;max-width:180px;font-size:12px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+/* 表頭保持單行，僅備註內容可換行 */
+thead th.notes-column{font-size:11px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
 article button{font-size:12px;padding:4px 6px;line-height:1.2}
 .actions{gap:6px}
 small{margin-top:8px}
@@ -1142,7 +1144,8 @@ function formCounts() {
 
 function validateCounts() {
 
-  const total = inputs.trials.valueAsNumber;
+  const rawTrials = inputs.trials.value.trim();
+  const total = rawTrials === '' ? NaN : Number(rawTrials);
 
   const hasCounts = failInputs.some(
     input => input.value !== ''
@@ -1211,6 +1214,7 @@ for (const input of [
 ]) {
 
   input.addEventListener('input', validateCounts);
+  input.addEventListener('change', validateCounts);
 
 }
 
@@ -1734,6 +1738,8 @@ async function saveRecord(row, original, token) {
 // 儲存按鈕
 // ==========================================
 
+// Revalidate current values before native validation on submit.
+q('form').noValidate = true;
 q('form').onsubmit = async e => {
 
   e.preventDefault();
