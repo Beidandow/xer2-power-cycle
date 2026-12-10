@@ -89,8 +89,8 @@
     "id": "589b09b9-e125-4bde-9fbc-314db612372e",
     "stage": "EVT3",
     "fw": "261201_0937",
-    "consoleFails": 70,
-    "pinFails": 21,
+    "consoleFails": 95,
+    "pinFails": 27,
     "values": [
       "2026-12-09",
       "#83",
@@ -98,8 +98,8 @@
       "4GB",
       "200",
       "200",
-      "532",
-      "Console check fail + Pin fail + Link rate check fail",
+      "627",
+      "Console check fail + Pin fail + Link rate fail",
       "N"
     ],
     "ports": [
@@ -108,10 +108,10 @@
       true,
       false
     ],
-    "notes": "",
+    "notes": "update time 12101845",
     "no": 12,
     "station": 1,
-    "linkFails": 64,
+    "linkFails": 86,
     "testStatus": "testing"
   },
   {
