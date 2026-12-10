@@ -58,16 +58,21 @@ td.no-column{
   background:#f4f8f9;
 }
 
-/* 測試中的資料列：可直接修改以下色碼 */
+/* 測試中的資料列：淡黃色，已完成使用原底色 */
 tr.testing-row > td {
-  background-color: #dcfce7;
+  background-color: #fff3cd;
 }
 tr.testing-row:hover > td {
-  background-color: #bbf7d0;
+  background-color: #ffe69c;
 }
 tr.testing-row > td:first-child {
-  border-left: 5px solid #22c55e;
+  border-left: 5px solid #e0a800;
 }
+#test-status[data-status="testing"] {
+  background-color: #fff3cd;
+}
+.status-testing { color: #805b00; font-weight: 600; }
+.status-completed { color: #357338; }
 
 
 /* 最右側備註欄位 */
@@ -410,6 +415,46 @@ for (const [key, name, type] of fields) {
 }
 
 // ==========================================
+// 測試狀態欄位（獨立於 Run trials / Fail rate）
+// ==========================================
+
+const statusLabel = el('label');
+statusLabel.textContent = '測試狀態';
+const statusInput = el('select');
+statusInput.id = 'test-status';
+statusInput.required = true;
+statusInput.add(new Option('測試中', 'testing'));
+statusInput.add(new Option('已完成', 'completed'));
+statusLabel.append(statusInput);
+q('#fields').append(statusLabel);
+
+function testStatus(row) {
+  if (!row) return 'testing';
+  if (row.testStatus === 'testing' || row.testStatus === 'completed') {
+    return row.testStatus;
+  }
+  // 舊紀錄尚未設定狀態時，沿用舊判斷並辨識明確的 ING 備註。
+  const trials = String(row.values?.[slot.trials] ?? '').trim().toUpperCase();
+  const result = String(row.values?.[slot.result] ?? '').trim();
+  const notes = String(row.notes ?? '').trim().toUpperCase();
+  return trials === 'ING' || trials === '' || result === '進行中' ||
+    ['ING', 'TESTING', '測試中', '進行中'].includes(notes)
+    ? 'testing' : 'completed';
+}
+
+function updateStatusInput() {
+  statusInput.dataset.status = statusInput.value;
+}
+
+statusInput.addEventListener('change', () => {
+  updateStatusInput();
+  validateCounts();
+  // 編輯期間即時預覽該列底色，不在儲存前寫入資料。
+  const tr = [...q('tbody').rows].find(row => row.dataset.recordId === editing);
+  if (tr) tr.classList.toggle('testing-row', statusInput.value === 'testing');
+});
+
+// ==========================================
 // STAGE 欄位
 // ==========================================
 
@@ -619,6 +664,12 @@ const tableColumns = [
   },
 
   ...fields.slice(2, 6).map(fieldColumn),
+
+  {
+    key: 'status',
+    name: '測試狀態',
+    read: row => testStatus(row) === 'testing' ? '測試中' : '已完成'
+  },
 
   // Test result 三項 Fail
 
@@ -1090,6 +1141,7 @@ function validateCounts() {
   inputs.trials.setCustomValidity(
 
     hasCounts &&
+    !(statusInput.value === 'testing' && inputs.trials.value === '') &&
     (!Number.isSafeInteger(total) || total <= 0)
 
       ? '請輸入大於 0 的整數 Run trials。'
@@ -1179,14 +1231,9 @@ function draw() {
 
     const tr = body.insertRow();
 
-    // Run trials 為 ING 或空白時，整列顯示淡綠色
-    const trials = String(
-      r.values[slot.trials] ?? ''
-    ).trim().toUpperCase();
-
-    if (trials === 'ING' || trials === '') {
-      tr.classList.add('testing-row');
-    }
+    // 明確的測試狀態優先決定整列底色。
+    tr.dataset.recordId = r.id;
+    tr.classList.toggle('testing-row', testStatus(r) === 'testing');
 
     for (const column of visibleColumns) {
 
@@ -1216,6 +1263,11 @@ function draw() {
 
       if (column.key === 'notes') {
         cell.className = 'notes-column';
+      }
+
+      if (column.key === 'status') {
+        cell.className = testStatus(r) === 'testing'
+          ? 'status-testing' : 'status-completed';
       }
 
       if (column.key === 'board' && manager) {
@@ -1279,6 +1331,8 @@ function openRow(r) {
   draftId = editing ?? crypto.randomUUID();
 
   q('form').reset();
+  statusInput.value = testStatus(r);
+  updateStatusInput();
 
   q('#auth-area').hidden = Boolean(accessToken);
   q('#write-token').required = !accessToken;
@@ -1345,6 +1399,7 @@ q('#cancel').onclick = () => {
 q('dialog').addEventListener('close', () => {
 
   q('#write-token').value = '';
+  draw(); // 取消時還原未儲存的底色預覽
 
 });
 
@@ -1701,6 +1756,8 @@ q('form').onsubmit = async e => {
     stage: stageInput.value.trim().toUpperCase(),
 
     fw: fwInput.value.trim(),
+
+    testStatus: statusInput.value,
 
     // 儲存三項 Fail 次數
 
