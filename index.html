@@ -556,7 +556,7 @@ function recordStation(row) {
 }
 
 // ==========================================
-// No. 固定編號管理
+// No. 連續編號管理
 // ==========================================
 
 function validNo(value) {
@@ -575,74 +575,36 @@ function formatNo(value) {
 
 }
 
-function highestNo(records) {
-
-  let max = 0;
-
-  for (const row of records) {
-
-    if (recordStation(row) !== 1) continue;
-
-    if (validNo(row.no)) {
-      max = Math.max(max, Number(row.no));
-    }
-
-    if (validNo(row.noHighWater)) {
-      max = Math.max(max, Number(row.noHighWater));
-    }
-
-  }
-
-  return max;
-
-}
-
+// No. is a continuous display sequence; UUID remains the record identity.
 function assignRecordNumbers(records) {
-
   const result = records.map(row => ({...row}));
-  const used = new Set();
-
-  let max = highestNo(result);
-
-  for (const row of result) {
-
-    if (recordStation(row) !== 1) continue;
-
-    const n = Number(row.no);
-
-    if (validNo(n) && !used.has(n)) {
-
-      row.no = n;
-      used.add(n);
-
-    } else {
-
-      delete row.no;
-
-    }
-
-  }
-
-  // 舊資料由後往前補編號
-
-  for (let i = result.length - 1; i >= 0; i--) {
-
-    const row = result[i];
-
-    if (recordStation(row) !== 1) continue;
-
-    if (!validNo(row.no)) {
-      row.no = ++max;
-    }
-
-  }
-
+  const stationRows = result.filter(row => recordStation(row) === 1);
+  // Latest date first; retain the previous No. order for the same date.
+  stationRows.sort((a, b) =>
+    String(b.values?.[slot.date] ?? '').localeCompare(
+      String(a.values?.[slot.date] ?? '')
+    ) ||
+    (validNo(b.no) ? Number(b.no) : 0) -
+    (validNo(a.no) ? Number(a.no) : 0)
+  );
+  stationRows.forEach((row, index) => {
+    row.no = stationRows.length - index;
+    delete row.noHighWater;
+  });
   return result;
-
 }
 
 function nextRecordNo(records) {
-  return highestNo(records) + 1;
+  return records.filter(row => recordStation(row) === 1).length + 1;
+}
+
+// Ignore derived sequence numbers when checking for concurrent data edits.
+function sameRecord(a, b) {
+  const comparable = row => {
+    const {no, noHighWater, ...data} = normalizeRow(row);
+    return JSON.stringify(Object.keys(data).sort().map(key => [key, data[key]]));
+  };
+  return comparable(a) === comparable(b);
 }
 
 // ==========================================
@@ -1661,8 +1623,7 @@ async function saveRecord(row, original, token) {
 
       if (
         recordStation(records[index]) === 1 &&
-        JSON.stringify(normalizeRow(records[index])) ===
-        JSON.stringify(normalizeRow(savedRow))
+        sameRecord(records[index], savedRow)
       ) {
 
         return records;
@@ -1671,8 +1632,7 @@ async function saveRecord(row, original, token) {
 
       if (
         recordStation(records[index]) !== 1 ||
-        JSON.stringify(normalizeRow(records[index])) !==
-        JSON.stringify(original)
+        !sameRecord(records[index], original)
       ) {
 
         throw Error(
@@ -1694,8 +1654,7 @@ async function saveRecord(row, original, token) {
 
         if (
           recordStation(records[index]) === 1 &&
-          JSON.stringify(normalizeRow(records[index])) ===
-          JSON.stringify(normalizeRow(candidate))
+          sameRecord(records[index], candidate)
         ) {
 
           return records;
@@ -1715,11 +1674,14 @@ async function saveRecord(row, original, token) {
 
     }
 
+    const renumbered = assignRecordNumbers(records);
+    savedRow = renumbered.find(item => item.id === row.id);
+
     try {
 
       return await writeRecords(
 
-        records,
+        renumbered,
         sha,
         token,
 
@@ -1908,8 +1870,7 @@ async function deleteRecord(original, token) {
 
     if (
       recordStation(records[index]) !== 1 ||
-      JSON.stringify(normalizeRow(records[index])) !==
-      JSON.stringify(original)
+      !sameRecord(records[index], original)
     ) {
 
       throw Error(
@@ -1918,33 +1879,15 @@ async function deleteRecord(original, token) {
 
     }
 
-    const maxBefore = highestNo(records);
-
-    // 依 UUID 刪除指定資料
-
+    // Delete by UUID, then close gaps in the displayed sequence.
     records.splice(index, 1);
-
-    // 保留歷史最大編號
-
-    if (highestNo(records) < maxBefore) {
-
-      const remaining = records.find(
-        item => recordStation(item) === 1
-      );
-
-      if (remaining) {
-
-        remaining.noHighWater = maxBefore;
-
-      }
-
-    }
+    const renumbered = assignRecordNumbers(records);
 
     try {
 
       return await writeRecords(
 
-        records,
+        renumbered,
         sha,
         token,
         '刪除測試紀錄 No.' + formatNo(original.no)
