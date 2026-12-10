@@ -81,7 +81,8 @@
     "notes": "",
     "no": 12,
     "station": 1,
-    "linkFails": 64
+    "linkFails": 64,
+    "testStatus": "testing"
   },
   {
     "id": "7745587e-5ed0-4207-be67-1a5f7bd71fa9",
