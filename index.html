@@ -171,9 +171,11 @@ article{margin-top:12px}
 h2{font-size:16px}
 .filter-bar{padding:0 10px 8px;gap:8px}
 .scroll{max-width:100%;overflow-x:auto}
-table{width:100%;white-space:normal;table-layout:auto}
-th{font-size:12px;padding:5px 4px;font-weight:600;line-height:1.25}
-td{font-size:13px;padding:5px 4px;line-height:1.25;white-space:nowrap}
+/* 欄位水平距離：依內容配置，不強制填滿整個容器 */
+table{width:auto;white-space:normal;table-layout:auto}
+/* 水平內距可自行微調；上下列距維持原設定 */
+th{font-size:12px;padding:5px 3px;font-weight:600;line-height:1.25}
+td{font-size:13px;padding:5px 3px;line-height:1.25;white-space:nowrap}
 .no-column{min-width:35px}
 .header-filter{min-height:20px;gap:3px;max-width:100%}
 .header-filter span{min-width:0;white-space:normal;overflow-wrap:anywhere}
@@ -405,9 +407,9 @@ const fields = [
   ['date', '測試日期', 'date'],
   ['board', '版號', 'text'],
   ['emmc', 'eMMC', 'text'],
-  ['uboot', 'U-Boot (MHz)', 'text'],
-  ['linux', 'Kernel (MHz)', 'text'],
-  ['trials', 'Run trials', 'text'],
+  ['uboot', 'U-Boot speed (MHz)', 'number'],
+  ['linux', 'Linux speed (MHz)', 'number'],
+  ['trials', 'Run trials', 'number'],
   ['relay', 'Relay board (Y/N)', 'select']
 ];
 
@@ -671,7 +673,7 @@ const tableColumns = [
 
   {
     key: 'no',
-    name: 'No',
+    name: 'No.',
     read: row => formatNo(row.no)
   },
 
