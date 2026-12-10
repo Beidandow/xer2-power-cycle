@@ -14,14 +14,16 @@ header b{background:#baf078;color:#123027;padding:6px 10px;border-radius:5px}
 main{max-width:100%;margin:auto;padding:40px 2vw}
 h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:0}
 h1 span{font-size:.55em;color:#516872}
-section{margin-top:26px}
 article,dialog{background:white;border:1px solid #cbd8da;border-radius:12px}
 article{margin-top:28px;overflow:hidden}
 .bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px}
 h2{margin:0;font-size:21px}
 button,input,select{font:inherit;border-radius:6px;border:1px solid #a9b9bc;padding:9px}
 button{cursor:pointer;background:#fff;color:#17323c}
+button:disabled{opacity:.55;cursor:not-allowed}
 .add{background:#c4ef8e;font-weight:bold}
+.danger{background:#fff1ef;color:#a22b20;border-color:#dca39d;font-weight:600}
+#delete{margin-right:auto}
 .scroll{overflow:auto}
 table{border-collapse:collapse;width:100%;white-space:nowrap}
 th,td{font-size:16px;padding:14px 10px;text-align:left;border-top:1px solid #95aab0}
@@ -30,7 +32,7 @@ td.empty{text-align:center;padding:54px;color:#5d7278}
 .port{color:#397334;font-weight:bold}
 .fail{color:#a04421}
 .pass{color:#357338}
-dialog{width:min(580px,96vw);padding:24px;color:inherit}
+dialog{width:min(580px,96vw);padding:24px;color:inherit;max-height:92dvh;overflow-y:auto}
 dialog::backdrop{background:#122e3980}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
 .grid label{display:grid;gap:5px;font-size:14px}
@@ -40,11 +42,9 @@ footer{padding:18px 0 0;justify-content:flex-end}
 small{display:block;margin-top:14px;color:#516872}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .notes-label{display:grid;gap:6px;margin-top:16px}
-.notes-label textarea,#output{font:inherit;border:1px solid #a9b9bc;border-radius:6px;padding:8px;width:100%;resize:vertical}
+.notes-label textarea{font:inherit;border:1px solid #a9b9bc;border-radius:6px;padding:8px;width:100%;resize:vertical}
 .run-notes{border-top:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:70vw;padding:10px 16px;background:#f6f9f8}
 .run-notes strong{color:#40646d}
-#publish{padding:18px;background:white;border-radius:10px}
-#output{margin:12px 0}
 #feedback:empty{display:none}
 .failure-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .failure-counts label{display:grid;gap:4px}
@@ -64,15 +64,9 @@ th:has(.header-filter){padding-block:5px}
 #auth-area{margin-top:16px;font-size:14px}
 #auth-area label{display:grid;gap:4px}
 #save-status{color:#8e3417;white-space:pre-wrap}
-dialog{max-height:92dvh;overflow-y:auto}
-@media(max-width:700px){.bar{align-items:flex-start;flex-wrap:wrap}}
 
-.station-nav{display:flex;gap:4px;margin-top:20px;padding:4px;width:fit-content;background:#dce6e8;border-radius:9px}
-.station-nav a{padding:10px 18px;color:#294852;text-decoration:none;border-radius:6px;font-weight:600}
-.station-nav a[aria-current="page"]{background:#173b46;color:white}
-.station-nav a:focus-visible{outline:2px solid #477d32;outline-offset:2px}
-.station-nav + article{margin-top:14px}
 @media(max-width:700px){
+  .bar{align-items:flex-start;flex-wrap:wrap}
   main{padding:24px 12px}
   .grid{gap:8px}
 }
@@ -89,24 +83,27 @@ dialog{max-height:92dvh;overflow-y:auto}
 
 <h1>Power Cycle <span>測試看板</span></h1>
 
-<nav class="station-nav" aria-label="Power Cycle 站點">
-  <a href="#station-1">站點一</a>
-  <a href="#station-2">站點二</a>
-</nav>
-
 <article>
 
 <div class="bar">
-  <h2 id="station-heading">站點一 · 測試紀錄</h2>
+  <h2>測試紀錄</h2>
   <div class="actions">
     <button id="share" type="button">複製看板連結</button>
+    <button id="manage" type="button">顯示維護工具</button>
     <button id="add" type="button" class="add" disabled>新增測試</button>
   </div>
 </div>
 
 <div class="filter-bar">
   <button id="note-filter" type="button" popovertarget="note-popover">備註 ▾</button>
-  <div id="note-popover" popover><label>搜尋備註 <input id="note-query" type="search" placeholder="輸入關鍵字"></label></div>
+
+  <div id="note-popover" popover>
+    <label>
+      搜尋備註
+      <input id="note-query" type="search" placeholder="輸入關鍵字">
+    </label>
+  </div>
+
   <button id="clear-filters" type="button" disabled>清除篩選</button>
   <output id="match-count" aria-live="polite"></output>
 </div>
@@ -123,7 +120,7 @@ dialog{max-height:92dvh;overflow-y:auto}
 
 </article>
 
-<small>瀏覽免登入。維護者可按「新增測試」寫入目前站點。</small>
+<small>瀏覽免登入。新增、編輯與刪除須使用 GitHub 維護權杖。</small>
 <p id="feedback" role="status" aria-live="polite"></p>
 
 </main>
@@ -166,15 +163,28 @@ placeholder="輸入測試備註、異常現象或硬體修改內容"></textarea>
 </label>
 
 <div id="auth-area">
-  <label>GitHub 維護權杖
-    <input id="write-token" type="password" autocomplete="off" spellcheck="false" required>
+  <label>
+    GitHub 維護權杖
+    <input id="write-token" type="password"
+    autocomplete="off" spellcheck="false" required>
   </label>
-  <p>選取儲存庫 <b>xer2-power-cycle</b>，授予 Contents 讀寫權限。權杖僅供此分頁使用。
-    <a href="https://github.com/settings/personal-access-tokens/new?name=XER2+Power+Cycle&amp;target_name=Beidandow&amp;contents=write" target="_blank" rel="noopener noreferrer">建立細粒度權杖</a>
+
+  <p>
+    選取儲存庫 <b>xer2-power-cycle</b>，
+    授予 Contents 讀寫權限。
+    權杖僅供此分頁使用。
+    <a href="https://github.com/settings/personal-access-tokens/new?name=XER2+Power+Cycle&amp;target_name=Beidandow&amp;contents=write"
+    target="_blank" rel="noopener noreferrer">建立細粒度權杖</a>
   </p>
 </div>
+
 <p id="save-status" role="status" aria-live="polite"></p>
+
 <footer>
+  <button type="button" id="delete" class="danger" hidden>
+    刪除此筆紀錄
+  </button>
+
   <button type="button" id="cancel">取消</button>
   <button id="save" class="add" type="submit">儲存測試</button>
 </footer>
@@ -187,7 +197,9 @@ placeholder="輸入測試備註、異常現象或硬體修改內容"></textarea>
 const q = s => document.querySelector(s);
 const el = t => document.createElement(t);
 
-// 保留原始資料欄位索引
+// ==========================================
+// 原始資料欄位索引
+// ==========================================
 
 const slot = {
   date: 0,
@@ -240,6 +252,7 @@ for (const [key, name, type] of fields) {
       input.min = key === 'trials' ? 0 : 0.001;
       input.step = key === 'trials' ? 1 : 'any';
     }
+
   }
 
   input.required = key === 'date' || key === 'board';
@@ -250,7 +263,9 @@ for (const [key, name, type] of fields) {
   inputs[key] = input;
 }
 
+// ==========================================
 // STAGE 欄位
+// ==========================================
 
 const stageLabel = el('label');
 stageLabel.textContent = 'STAGE';
@@ -261,7 +276,9 @@ stageInput.placeholder = '如 EVT3';
 stageLabel.append(stageInput);
 inputs.board.parentElement.before(stageLabel);
 
+// ==========================================
 // FW 欄位
+// ==========================================
 
 const fwLabel = el('label');
 fwLabel.textContent = 'FW';
@@ -274,7 +291,9 @@ fwInput.placeholder = 'Firmware Version';
 fwLabel.append(fwInput);
 inputs.board.parentElement.after(fwLabel);
 
-// 解析 STAGE 與版號
+// ==========================================
+// STAGE 與版號解析
+// ==========================================
 
 function boardInfo(row) {
 
@@ -294,9 +313,12 @@ function boardInfo(row) {
   }
 
   return {stage, board};
+
 }
 
-// Port 勾選功能
+// ==========================================
+// Port 選擇
+// ==========================================
 
 const checks = ports.map(name => {
 
@@ -309,6 +331,7 @@ const checks = ports.map(name => {
   q('#ports').append(label);
 
   return input;
+
 });
 
 const fieldColumn = ([key, name]) => ({
@@ -317,7 +340,9 @@ const fieldColumn = ([key, name]) => ({
   read: row => row.values[slot[key]]
 });
 
+// ==========================================
 // 表格欄位
+// ==========================================
 
 const tableColumns = [
 
@@ -379,41 +404,34 @@ let optionsForRows;
 let resultGroup;
 let allRecords = [];
 let rows = [];
-let station = 1;
-const stationNames = {1: '站點一', 2: '站點二'};
+let editing = null;
+
+// ==========================================
+// 固定使用站點一
+// 站點二資料保留，但不顯示
+// ==========================================
+
+const station = 1;
 
 function recordStation(row) {
   return Number(row.station ?? 1);
 }
 
-function selectStation() {
-  station = location.hash === '#station-2' ? 2 : 1;
-  for (const link of document.querySelectorAll('.station-nav a')) {
-    if (link.hash === '#station-' + station) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
-  q('#station-heading').textContent = stationNames[station] + ' · 測試紀錄';
-  if (q('dialog').open && !saving) q('dialog').close();
-  for (const {control} of filterControls) control.value = '';
-  q('#note-query').value = '';
-  feedback.textContent = '';
-  refreshStationRows();
-}
-
 function refreshStationRows() {
-  rows = allRecords.filter(row => recordStation(row) === station);
+  rows = allRecords.filter(
+    row => recordStation(row) === station
+  );
   draw();
 }
-let editing = null;
 
-// 建立表格標題與篩選器
+// ==========================================
+// 建立表格標題及篩選器
+// ==========================================
 
 for (const column of tableColumns) {
 
   const head = el('th');
-
   head.scope = 'col';
-
 
   if (column.group) {
 
@@ -425,6 +443,7 @@ for (const column of tableColumns) {
       resultGroup.textContent = column.group;
 
       q('#heads').append(resultGroup);
+
     }
 
     q('#result-heads').append(head);
@@ -436,12 +455,15 @@ for (const column of tableColumns) {
 
     head.rowSpan = 2;
     q('#heads').append(head);
+
   }
 
   const label = el('label');
   label.className = 'header-filter';
+
   const caption = el('span');
   caption.textContent = column.name;
+
   const control = el('select');
 
   control.setAttribute(
@@ -459,17 +481,37 @@ for (const column of tableColumns) {
     return column.key === 'port'
       ? (value === '✓' ? '已勾選' : '未勾選')
       : value;
+
   };
 
   filterControls.push({
     control,
     read,
-    label, caption, name: column.name,
+    label,
+    caption,
+    name: column.name,
     placeholder: '全部'
   });
 
   control.addEventListener('change', draw);
+
 }
+
+// ==========================================
+// 維護操作欄位
+// ==========================================
+
+const operationHead = el('th');
+
+operationHead.scope = 'col';
+operationHead.rowSpan = 2;
+operationHead.textContent = '維護操作';
+
+q('#heads').append(operationHead);
+
+// ==========================================
+// 更新篩選項目
+// ==========================================
 
 function updateFilterOptions() {
 
@@ -498,19 +540,33 @@ function updateFilterOptions() {
     if (values.includes(selected)) {
       control.value = selected;
     }
+
   }
+
 }
 
+// ==========================================
 // 篩選及備註搜尋
+// ==========================================
 
 function matchingRows() {
 
   updateFilterOptions();
 
-  for (const {label, caption, name, control} of filterControls) {
-    caption.textContent = control.value ? name + ' · ' + control.value : name;
-    label.classList.toggle('active', Boolean(control.value));
+  for (const {label, caption, name, control}
+       of filterControls) {
+
+    caption.textContent = control.value
+      ? name + ' · ' + control.value
+      : name;
+
+    label.classList.toggle(
+      'active',
+      Boolean(control.value)
+    );
+
   }
+
   const active = filterControls.filter(
     ({control}) => control.value !== ''
   );
@@ -518,8 +574,14 @@ function matchingRows() {
   const query = q('#note-query')
     .value.trim().toLowerCase();
 
-  q('#note-filter').textContent = query ? '備註 · ' + q('#note-query').value.trim() + ' ▾' : '備註 ▾';
-  q('#note-filter').classList.toggle('active', Boolean(query));
+  q('#note-filter').textContent = query
+    ? '備註 · ' + q('#note-query').value.trim() + ' ▾'
+    : '備註 ▾';
+
+  q('#note-filter').classList.toggle(
+    'active',
+    Boolean(query)
+  );
 
   const filtered = rows.filter(row =>
 
@@ -531,6 +593,7 @@ function matchingRows() {
       !query ||
       (row.notes || '').toLowerCase().includes(query)
     )
+
   );
 
   q('#match-count').textContent =
@@ -540,6 +603,7 @@ function matchingRows() {
     !active.length && !query;
 
   return filtered;
+
 }
 
 q('#note-query').addEventListener('input', draw);
@@ -553,11 +617,38 @@ q('#clear-filters').onclick = () => {
   q('#note-query').value = '';
 
   draw();
+
 };
 
-// 複製與管理模式
+// ==========================================
+// GitHub API 與維護模式
+// ==========================================
 
 const feedback = q('#feedback');
+
+let manager =
+  new URLSearchParams(location.search).has('manage');
+
+let accessToken = '';
+let draftId;
+let saving = false;
+
+const dataEndpoint =
+  'https://api.github.com/repos/Beidandow/xer2-power-cycle/contents/records.json';
+
+q('#manage').onclick = () => {
+
+  if (saving) return;
+
+  manager = !manager;
+
+  if (!manager) {
+    accessToken = '';
+  }
+
+  draw();
+
+};
 
 async function copyText(text, message) {
 
@@ -570,27 +661,26 @@ async function copyText(text, message) {
   } catch {
 
     window.prompt('請複製下方內容', text);
+
   }
+
 }
 
 q('#share').onclick = () => {
 
   copyText(
-    location.origin + location.pathname + '#station-' + station,
-    '已複製' + stationNames[station] + '的公開連結。'
+    location.origin + location.pathname,
+    '已複製看板公開連結。'
   );
+
 };
 
-let manager = location.search === '?manage';
-let accessToken = '';
-let draftId;
-let saving = false;
-const dataEndpoint = 'https://api.github.com/repos/Beidandow/xer2-power-cycle/contents/records.json';
+// ==========================================
+// Fail Rate 計算
+// ==========================================
 
 const consoleInput = q('#console-count');
 const pinInput = q('#pin-count');
-
-// Fail 次數
 
 function failureCounts(row) {
 
@@ -606,9 +696,8 @@ function failureCounts(row) {
   return row?.values[slot.result] === 'Pass'
     ? [0, 0]
     : null;
-}
 
-// Fail rate 計算
+}
 
 function failRate(counts, trials) {
 
@@ -623,11 +712,13 @@ function failRate(counts, trials) {
     return '—';
   }
 
-  const percent = Math.max(...counts) / total * 100;
+  const percent =
+    Math.max(...counts) / total * 100;
 
   return percent > 0 && percent < 0.01
     ? '<0.01%'
     : percent.toFixed(2) + '%';
+
 }
 
 function countedResult([consoleFails, pinFails]) {
@@ -641,6 +732,7 @@ function countedResult([consoleFails, pinFails]) {
   if (pinFails) return 'Pin fail';
 
   return 'Pass';
+
 }
 
 function formCounts() {
@@ -653,6 +745,7 @@ function formCounts() {
     consoleInput.valueAsNumber,
     pinInput.valueAsNumber
   ];
+
 }
 
 function validateCounts() {
@@ -687,9 +780,11 @@ function validateCounts() {
     ) {
 
       message = '失敗次數不可大於 Run trials。';
+
     }
 
     input.setCustomValidity(message);
+
   }
 
   inputs.trials.setCustomValidity(
@@ -707,6 +802,7 @@ function validateCounts() {
   q('#rate-preview').textContent =
     'Fail rate　' +
     (valid ? failRate(formCounts(), total) : '—');
+
 }
 
 for (const input of [
@@ -716,11 +812,23 @@ for (const input of [
 ]) {
 
   input.addEventListener('input', validateCounts);
+
 }
 
+// ==========================================
 // 繪製表格
+// ==========================================
 
 function draw() {
+
+  operationHead.hidden = !manager;
+
+  q('#manage').textContent = manager
+    ? '隱藏維護工具'
+    : '顯示維護工具';
+
+  const columnCount =
+    tableColumns.length + (manager ? 1 : 0);
 
   const visible = matchingRows();
 
@@ -732,12 +840,13 @@ function draw() {
 
     const cell = body.insertRow().insertCell();
 
-    cell.colSpan = tableColumns.length;
+    cell.colSpan = columnCount;
     cell.className = 'empty';
 
     cell.textContent = rows.length
       ? '沒有符合篩選條件的紀錄。'
       : '尚無已發布的測試紀錄。';
+
   }
 
   visible.sort((a, b) =>
@@ -759,8 +868,8 @@ function draw() {
 
         const button = el('button');
 
+        button.type = 'button';
         button.textContent = display(value);
-
         button.onclick = () => openRow(r);
 
         cell.append(button);
@@ -768,11 +877,15 @@ function draw() {
       } else {
 
         cell.textContent = display(value);
+
       }
 
       if (column.group && value != null) {
 
-        cell.className = value > 0 ? 'fail' : 'pass';
+        cell.className = value > 0
+          ? 'fail'
+          : 'pass';
+
       }
 
       if (
@@ -782,6 +895,7 @@ function draw() {
       ) {
 
         cell.title = r.values[slot.result];
+
       }
 
       if (column.key === 'rate') {
@@ -791,16 +905,32 @@ function draw() {
       if (column.key === 'port' && value === '✓') {
         cell.className = 'port';
       }
+
     }
 
-    // 顯示備註
+    // 維護模式操作按鈕
+
+    if (manager) {
+
+      const cell = tr.insertCell();
+      const button = el('button');
+
+      button.type = 'button';
+      button.textContent = '編輯／刪除';
+
+      button.onclick = () => openRow(r);
+
+      cell.append(button);
+
+    }
+
+    // 備註列
 
     if (r.notes) {
 
       const detail = body.insertRow().insertCell();
 
-      detail.colSpan = tableColumns.length;
-
+      detail.colSpan = columnCount;
       detail.className = 'run-notes';
 
       const label = el('strong');
@@ -811,34 +941,51 @@ function draw() {
         label,
         document.createTextNode(r.notes)
       );
+
     }
+
   });
+
 }
 
-// 新增與編輯測試
+// ==========================================
+// 新增及編輯測試
+// ==========================================
 
 function openRow(r) {
 
   if (saving) return;
+
   editing = r?.id ?? null;
+
   draftId = editing ?? crypto.randomUUID();
 
   q('form').reset();
+
   q('#auth-area').hidden = Boolean(accessToken);
+
   q('#write-token').required = !accessToken;
+
   q('#save-status').textContent = '';
 
-  q('#title').textContent = stationNames[station] + ' · ' + (r ? '編輯測試' : '新增測試');
+  q('#title').textContent = r
+    ? '編輯測試'
+    : '新增測試';
+
+  q('#delete').hidden = !r;
+  q('#delete').disabled = false;
 
   for (const [key, input] of Object.entries(inputs)) {
 
     input.value = r?.values[slot[key]] ?? '';
+
   }
 
   if (!r) {
 
     inputs.date.value =
       new Date().toLocaleDateString('sv-SE');
+
   }
 
   const identity = r
@@ -854,6 +1001,7 @@ function openRow(r) {
   checks.forEach((input, i) => {
 
     input.checked = !!r?.ports[i];
+
   });
 
   q('#notes').value = r?.notes ?? '';
@@ -867,18 +1015,266 @@ function openRow(r) {
   validateCounts();
 
   q('dialog').showModal();
+
 }
 
 q('#add').onclick = () => openRow();
 
-q('dialog').addEventListener('close', () => { q('#write-token').value = ''; });
-
 q('#cancel').onclick = () => {
 
   q('dialog').close();
+
 };
 
-// 儲存測試草稿
+q('dialog').addEventListener('close', () => {
+
+  q('#write-token').value = '';
+
+});
+
+q('dialog').addEventListener('cancel', event => {
+
+  if (saving) event.preventDefault();
+
+});
+
+// ==========================================
+// GitHub API
+// ==========================================
+
+function normalizeRow(row) {
+
+  const values = row.values.length === 8
+
+    ? [
+        ...row.values.slice(0, 2),
+        '',
+        ...row.values.slice(2)
+      ]
+
+    : row.values;
+
+  return {
+    ...row,
+    values,
+    fw: typeof row.fw === 'string' ? row.fw : ''
+  };
+
+}
+
+async function githubRequest(url, token, options = {}) {
+
+  const headers = {
+    Accept: 'application/vnd.github+json'
+  };
+
+  if (token) {
+
+    headers.Authorization = 'Bearer ' + token;
+
+  }
+
+  if (options.body) {
+
+    headers['Content-Type'] = 'application/json';
+
+  }
+
+  let response;
+
+  try {
+
+    response = await fetch(url, {
+      ...options,
+      headers,
+      cache: 'no-store',
+      redirect: 'error'
+    });
+
+  } catch {
+
+    throw Error('無法確認 GitHub 回應，請檢查連線。');
+
+  }
+
+  if (response.ok) {
+
+    return response.json();
+
+  }
+
+  const messages = {
+
+    401: '權杖無效或已過期，請重新輸入。',
+
+    403: 'GitHub 拒絕存取，請確認 Contents 讀寫權限。',
+
+    404: '找不到資料檔，請確認權杖可存取儲存庫。',
+
+    409: '資料剛有其他更新，請重新操作。',
+
+    422: 'GitHub 無法接受此次寫入，請確認 main 分支規則。'
+
+  };
+
+  const error = Error(
+    messages[response.status] ||
+    'GitHub 回應錯誤（' + response.status + '）'
+  );
+
+  error.status = response.status;
+
+  throw error;
+
+}
+
+async function readSource(token) {
+
+  const file = await githubRequest(
+    dataEndpoint + '?ref=main',
+    token
+  );
+
+  if (
+    file.encoding !== 'base64' ||
+    !file.content ||
+    !file.sha
+  ) {
+
+    throw Error('無法辨識資料檔格式。');
+
+  }
+
+  const bytes = Uint8Array.from(
+    atob(file.content),
+    char => char.charCodeAt(0)
+  );
+
+  const records = JSON.parse(
+    new TextDecoder().decode(bytes)
+  );
+
+  if (!Array.isArray(records)) {
+
+    throw Error('測試紀錄格式錯誤。');
+
+  }
+
+  return {
+    records,
+    sha: file.sha
+  };
+
+}
+
+async function writeRecords(records, sha, token, message) {
+
+  const bytes = new TextEncoder().encode(
+    JSON.stringify(records, null, 2) + '\n'
+  );
+
+  const content = btoa(
+    Array.from(
+      bytes,
+      byte => String.fromCharCode(byte)
+    ).join('')
+  );
+
+  await githubRequest(
+    dataEndpoint,
+    token,
+    {
+      method: 'PUT',
+      body: JSON.stringify({
+        message,
+        branch: 'main',
+        sha,
+        content
+      })
+    }
+  );
+
+  return records;
+
+}
+
+// ==========================================
+// 儲存新增或編輯紀錄
+// ==========================================
+
+async function saveRecord(row, original, token) {
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+
+    const {records, sha} = await readSource(token);
+
+    const index = records.findIndex(
+      item => item.id === row.id
+    );
+
+    if (
+      index >= 0 &&
+      JSON.stringify(records[index]) === JSON.stringify(row)
+    ) {
+
+      return records;
+
+    }
+
+    if (original) {
+
+      if (
+        index < 0 ||
+        JSON.stringify(normalizeRow(records[index])) !==
+        JSON.stringify(original)
+      ) {
+
+        throw Error(
+          '這筆紀錄已由其他人更新，請重新整理後再編輯。'
+        );
+
+      }
+
+      records[index] = row;
+
+    } else {
+
+      if (index >= 0) {
+
+        throw Error('此紀錄已寫入，請重新整理。');
+
+      }
+
+      records.unshift(row);
+
+    }
+
+    try {
+
+      return await writeRecords(
+        records,
+        sha,
+        token,
+        original ? '更新測試紀錄' : '新增測試紀錄'
+      );
+
+    } catch (error) {
+
+      if (error.status !== 409 || attempt === 1) {
+
+        throw error;
+
+      }
+
+    }
+
+  }
+
+}
+
+// ==========================================
+// 儲存按鈕
+// ==========================================
 
 q('form').onsubmit = async e => {
 
@@ -913,6 +1309,7 @@ q('form').onsubmit = async e => {
   for (const [key, input] of Object.entries(inputs)) {
 
     values[slot[key]] = input.value.trim();
+
   }
 
   values[slot.result] = result;
@@ -922,7 +1319,8 @@ q('form').onsubmit = async e => {
     ...previous,
 
     id: draftId,
-    station,
+
+    station: 1,
 
     stage: stageInput.value.trim().toUpperCase(),
 
@@ -937,138 +1335,303 @@ q('form').onsubmit = async e => {
     ports: checks.map(i => i.checked),
 
     notes: q('#notes').value.trim()
+
   };
 
-  const token = accessToken || q('#write-token').value.trim();
+  const token =
+    accessToken || q('#write-token').value.trim();
+
   if (!token) {
-    q('#save-status').textContent = '請輸入維護權杖。';
+
+    q('#save-status').textContent =
+      '請輸入維護權杖。';
+
     return;
+
   }
 
-  saving = true;
-  q('#save').disabled = true;
-  q('#cancel').disabled = true;
+  setBusy(true);
+
   q('#save-status').textContent = '正在儲存…';
+
   try {
-    const saved = await saveRecord(row, previous, token);
+
+    const saved = await saveRecord(
+      row,
+      previous,
+      token
+    );
+
     allRecords = saved.map(normalizeRow);
+
     accessToken = token;
-    q('#write-token').value = '';
+
     manager = true;
+
+    q('#dialog');
     q('dialog').close();
+
     q('#note-query').value = '';
-    for (const {control} of filterControls) control.value = '';
-    refreshStationRows();
-    feedback.textContent = stationNames[row.station] + '的測試紀錄已儲存。';
-  } catch (error) {
-    if ([401, 403, 404].includes(error.status)) {
-      accessToken = '';
-      q('#write-token').value = '';
-      q('#auth-area').hidden = false;
-      q('#write-token').required = true;
+
+    for (const {control} of filterControls) {
+
+      control.value = '';
+
     }
-    q('#save-status').textContent = error.message;
+
+    refreshStationRows();
+
+    feedback.textContent = '測試紀錄已儲存。';
+
+  } catch (error) {
+
+    handleWriteError(error);
+
   } finally {
-    saving = false;
-    q('#save').disabled = false;
-    q('#cancel').disabled = false;
+
+    setBusy(false);
+
   }
+
 };
 
-q('dialog').addEventListener('cancel', event => {
-  if (saving) event.preventDefault();
-});
+// ==========================================
+// 刪除單筆測試紀錄
+// ==========================================
 
-function normalizeRow(row) {
-  const values = row.values.length === 8
-    ? [...row.values.slice(0, 2), '', ...row.values.slice(2)]
-    : row.values;
-  return {...row, values, fw: typeof row.fw === 'string' ? row.fw : ''};
-}
+async function deleteRecord(original, token) {
 
-async function githubRequest(url, token, options = {}) {
-  const headers = {Accept: 'application/vnd.github+json'};
-  if (token) headers.Authorization = 'Bearer ' + token;
-  if (options.body) headers['Content-Type'] = 'application/json';
-  let response;
-  try {
-    response = await fetch(url, {...options, headers, cache: 'no-store', redirect: 'error'});
-  } catch {
-    throw Error('無法確認 GitHub 回應，請檢查連線後重試。');
-  }
-  if (response.ok) return response.json();
-  const messages = {
-    401: '權杖無效或已過期，請重新輸入。',
-    403: 'GitHub 拒絕存取。請確認權杖有此儲存庫的 Contents 讀寫權限，或稍後再試。',
-    404: '找不到資料檔，請確認權杖可存取 xer2-power-cycle。',
-    409: '資料剛有其他更新，請再按一次儲存。',
-    422: 'GitHub 無法接受此次寫入，請確認權杖及 main 分支的寫入規則。'
-  };
-  const error = Error(messages[response.status] || 'GitHub 回應錯誤（' + response.status + '），請稍後重試。');
-  error.status = response.status;
-  throw error;
-}
-
-async function readSource(token) {
-  const file = await githubRequest(dataEndpoint + '?ref=main', token);
-  if (file.encoding !== 'base64' || !file.content || !file.sha) throw Error('無法辨識資料檔格式。');
-  const bytes = Uint8Array.from(atob(file.content), char => char.charCodeAt(0));
-  const records = JSON.parse(new TextDecoder().decode(bytes));
-  if (!Array.isArray(records)) throw Error('測試紀錄格式錯誤。');
-  return {records, sha: file.sha};
-}
-
-async function saveRecord(row, original, token) {
   for (let attempt = 0; attempt < 2; attempt++) {
+
     const {records, sha} = await readSource(token);
-    const index = records.findIndex(item => item.id === row.id);
-    if (index >= 0 && JSON.stringify(records[index]) === JSON.stringify(row)) return records;
-    if (original) {
-      if (index < 0 || JSON.stringify(normalizeRow(records[index])) !== JSON.stringify(original)) {
-        throw Error('這筆紀錄已由其他人更新，請重新整理後再編輯。');
-      }
-      records[index] = row;
-    } else {
-      if (index >= 0) throw Error('此紀錄已寫入且內容有異動，請重新整理後查看。');
-      records.unshift(row);
+
+    const index = records.findIndex(
+      item => item.id === original.id
+    );
+
+    if (index < 0) {
+
+      throw Error(
+        '這筆紀錄已不存在，請重新整理。'
+      );
+
     }
-    const bytes = new TextEncoder().encode(JSON.stringify(records, null, 2) + '\n');
-    const content = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+
+    if (
+      recordStation(records[index]) !== 1 ||
+      JSON.stringify(normalizeRow(records[index])) !==
+      JSON.stringify(original)
+    ) {
+
+      throw Error(
+        '這筆紀錄已異動，請重新整理後再刪除。'
+      );
+
+    }
+
+    // 僅刪除指定 UUID 的單筆紀錄
+
+    records.splice(index, 1);
+
     try {
-      await githubRequest(dataEndpoint, token, {method: 'PUT', body: JSON.stringify({
-        message: (original ? '更新' : '新增') + stationNames[row.station] + '測試紀錄',
-        branch: 'main', sha, content
-      })});
-      return records;
+
+      return await writeRecords(
+        records,
+        sha,
+        token,
+        '刪除測試紀錄 ' + original.id
+      );
+
     } catch (error) {
-      if (error.status !== 409 || attempt === 1) throw error;
+
+      if (error.status !== 409 || attempt === 1) {
+
+        throw error;
+
+      }
+
     }
+
   }
+
 }
+
+// ==========================================
+// 刪除按鈕
+// ==========================================
+
+q('#delete').onclick = async () => {
+
+  if (saving || !manager || !editing) return;
+
+  const original = rows.find(
+    row => row.id === editing
+  );
+
+  if (!original) return;
+
+  const token =
+    accessToken || q('#write-token').value.trim();
+
+  if (!token) {
+
+    q('#save-status').textContent =
+      '請先輸入 GitHub 維護權杖。';
+
+    q('#write-token').focus();
+
+    return;
+
+  }
+
+  const {board} = boardInfo(original);
+
+  const confirmed = window.confirm(
+
+    '確定刪除此筆測試紀錄？\n\n' +
+
+    '測試日期：' + original.values[slot.date] + '\n' +
+
+    '版號：' + board + '\n\n' +
+
+    '刪除後將同步更新 GitHub records.json。'
+
+  );
+
+  if (!confirmed) return;
+
+  setBusy(true);
+
+  q('#save-status').textContent = '正在刪除…';
+
+  try {
+
+    const saved = await deleteRecord(
+      original,
+      token
+    );
+
+    allRecords = saved.map(normalizeRow);
+
+    accessToken = token;
+
+    q('dialog').close();
+
+    editing = null;
+
+    refreshStationRows();
+
+    feedback.textContent =
+      '已刪除測試紀錄：' + board;
+
+  } catch (error) {
+
+    handleWriteError(error);
+
+  } finally {
+
+    setBusy(false);
+
+  }
+
+};
+
+// ==========================================
+// 共用錯誤處理
+// ==========================================
+
+function setBusy(state) {
+
+  saving = state;
+
+  for (const id of ['#save', '#cancel', '#delete']) {
+
+    q(id).disabled = state;
+
+  }
+
+}
+
+function handleWriteError(error) {
+
+  if ([401, 403, 404].includes(error.status)) {
+
+    accessToken = '';
+
+    q('#write-token').value = '';
+
+    q('#auth-area').hidden = false;
+
+    q('#write-token').required = true;
+
+  }
+
+  q('#save-status').textContent = error.message;
+
+}
+
+// ==========================================
+// 啟動及讀取資料
+// ==========================================
 
 async function start() {
+
   try {
+
     let records;
+
     try {
+
       ({records} = await readSource());
+
     } catch {
-      const response = await fetch('records.json', {cache: 'no-store'});
+
+      const response = await fetch(
+        'records.json',
+        {cache: 'no-store'}
+      );
+
       if (!response.ok) throw Error();
+
       records = await response.json();
-      q('small').textContent = '目前顯示最近一次部署的資料。';
+
+      q('small').textContent =
+        '目前顯示最近一次部署的資料。';
+
     }
+
     allRecords = records.map(normalizeRow);
+
     refreshStationRows();
+
     q('#add').disabled = false;
+
   } catch {
-    q('small').textContent = '讀取共用資料失敗，請重新整理。';
+
+    q('small').textContent =
+      '讀取共用資料失敗，請重新整理。';
+
   }
+
 }
 
-window.addEventListener('hashchange', selectStation);
-selectStation();
+// 移除舊站點網址的 Hash
+
+if (location.hash) {
+
+  history.replaceState(
+    null,
+    '',
+    location.pathname + location.search
+  );
+
+}
+
+refreshStationRows();
+
 start();
 
 </script>
+
 </body>
 </html>
