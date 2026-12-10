@@ -123,7 +123,7 @@
       "52",
       "200",
       "80",
-      "Pass",
+      "Console check fail",
       "N"
     ],
     "ports": [
@@ -133,7 +133,9 @@
       false
     ],
     "notes": "",
-    "no": 9
+    "no": 9,
+    "station": 1,
+    "linkFails": 0
   },
   {
     "id": "aa822d89-ebe8-4118-9b63-0dbe46cdfb73",
