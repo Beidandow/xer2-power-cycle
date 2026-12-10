@@ -2132,19 +2132,13 @@ async function start() {
     q('small').textContent =
 
       '讀取共用資料失敗，請重新整理。';
-
   }
-
 }
-
 // 移除舊站點網址 Hash
 
 if (location.hash) {
-
   history.replaceState(
-
     null,
-
     '',
 
     location.pathname + location.search
