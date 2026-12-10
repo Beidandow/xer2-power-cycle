@@ -347,6 +347,8 @@
       true
     ],
     "notes": "",
-    "no": 1
+    "no": 1,
+    "station": 1,
+    "linkFails": 0
   }
 ]
