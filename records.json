@@ -287,7 +287,9 @@
       false
     ],
     "notes": "",
-    "no": 3
+    "no": 3,
+    "station": 1,
+    "linkFails": 0
   },
   {
     "id": "95cc27d0-17cd-4947-a7b9-281e2c65e20c",
