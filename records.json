@@ -3,8 +3,8 @@
     "id": "589b09b9-e125-4bde-9fbc-314db612372e",
     "stage": "EVT3",
     "fw": "261201_0937",
-    "consoleFails": 0,
-    "pinFails": 0,
+    "consoleFails": 70,
+    "pinFails": 21,
     "values": [
       "2026-12-09",
       "#237",
@@ -13,7 +13,7 @@
       "200",
       "200",
       "532",
-      "",
+      "Console check fail + Pin fail + Link rate check fail",
       "N"
     ],
     "ports": [
@@ -23,7 +23,9 @@
       false
     ],
     "notes": "",
-    "no": 12
+    "no": 12,
+    "station": 1,
+    "linkFails": 64
   },
   {
     "id": "7745587e-5ed0-4207-be67-1a5f7bd71fa9",
