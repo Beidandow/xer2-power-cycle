@@ -209,7 +209,9 @@
       false
     ],
     "notes": "",
-    "no": 6
+    "no": 6,
+    "station": 1,
+    "linkFails": 0
   },
   {
     "id": "4f6cbb37-53fb-4d30-9c06-fdc27b0c9f54",
