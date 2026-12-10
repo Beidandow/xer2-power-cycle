@@ -309,7 +309,7 @@ min="0" step="1" inputmode="numeric" placeholder="未填">
 </label>
 
 <label>
-Link rate check fail（次）
+Link rate fail（次）
 <input id="link-count" type="number"
 min="0" step="1" inputmode="numeric" placeholder="未填">
 </label>
@@ -712,7 +712,7 @@ const tableColumns = [
   ...[
     'Console fail（次）',
     'Pin fail（次）',
-    'Link rate check fail（次）'
+    'Link rate fail（次）'
   ].map((name, i) => ({
     name,
     group: 'Test result',
@@ -1117,7 +1117,7 @@ function countedResult(counts) {
   const labels = [
     'Console check fail',
     'Pin fail',
-    'Link rate check fail'
+    'Link rate fail'
   ];
 
   const failed = labels.filter(
