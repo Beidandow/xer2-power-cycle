@@ -53,10 +53,12 @@ td.empty{text-align:center;padding:54px;color:#5d7278}
   font-weight:700;
   font-variant-numeric:tabular-nums;
 }
+
 td.no-column{
   color:#355b67;
   background:#f4f8f9;
 }
+
 /* 最右側備註欄位 */
 .notes-column{
   min-width:250px;
@@ -68,9 +70,11 @@ td.no-column{
   line-height:1.6;
   text-align:left;
 }
+
 td.notes-column{
   color:#355b67;
 }
+
 dialog{
   width:min(580px,96vw);
   padding:24px;
@@ -78,6 +82,7 @@ dialog{
   max-height:92dvh;
   overflow-y:auto;
 }
+
 dialog::backdrop{background:#122e3980}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
 .grid label{display:grid;gap:5px;font-size:14px}
@@ -98,7 +103,21 @@ small{display:block;margin-top:14px;color:#516872}
 }
 
 #feedback:empty{display:none}
-.failure-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+
+/* Test result 三項 Fail */
+.failure-counts{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:16px;
+}
+
+@media(max-width:520px){
+  .failure-counts{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
 .failure-counts label{display:grid;gap:4px}
 .failure-counts output{grid-column:1/-1}
 .result-group{text-align:center}
@@ -128,6 +147,7 @@ th:has(.header-filter){padding-block:5px}
 </head>
 
 <body>
+
 <header>
   <b>XER2</b> 硬體驗證工作台
 </header>
@@ -137,26 +157,36 @@ th:has(.header-filter){padding-block:5px}
 <h1>Power Cycle <span>測試看板</span></h1>
 
 <article>
+
 <div class="bar">
+
   <h2>測試紀錄</h2>
+
   <div class="actions">
+
     <button id="share" type="button">
       複製看板連結
     </button>
+
     <button id="manage" type="button">
       顯示維護工具
     </button>
+
     <button id="add" type="button" class="add" disabled>
       新增測試
     </button>
+
   </div>
+
 </div>
 
-  <div class="filter-bar">
+<div class="filter-bar">
+
   <button id="note-filter" type="button"
     popovertarget="note-popover">
     備註 ▾
   </button>
+
   <div id="note-popover" popover>
 
     <label>
@@ -208,6 +238,8 @@ th:has(.header-filter){padding-block:5px}
 
 <div class="grid" id="fields"></div>
 
+<!-- Test result 三項 Fail -->
+
 <fieldset class="failure-counts">
 
 <legend>Test result</legend>
@@ -221,6 +253,12 @@ min="0" step="1" inputmode="numeric" placeholder="未填">
 <label>
 Pin fail（次）
 <input id="pin-count" type="number"
+min="0" step="1" inputmode="numeric" placeholder="未填">
+</label>
+
+<label>
+Link rate check fail（次）
+<input id="link-count" type="number"
 min="0" step="1" inputmode="numeric" placeholder="未填">
 </label>
 
@@ -246,12 +284,9 @@ placeholder="輸入測試備註、異常現象或硬體修改內容"></textarea>
 <div id="auth-area">
 
   <label>
-
     GitHub 維護權杖
-
     <input id="write-token" type="password"
       autocomplete="off" spellcheck="false" required>
-
   </label>
 
   <p>
@@ -348,10 +383,8 @@ for (const [key, name, type] of fields) {
     input.type = type;
 
     if (type === 'number') {
-
       input.min = key === 'trials' ? 0 : 0.001;
       input.step = key === 'trials' ? 1 : 'any';
-
     }
 
   }
@@ -425,9 +458,7 @@ function boardInfo(row) {
 // ==========================================
 
 function recordStation(row) {
-
   return Number(row.station ?? 1);
-
 }
 
 // ==========================================
@@ -475,7 +506,6 @@ function highestNo(records) {
 function assignRecordNumbers(records) {
 
   const result = records.map(row => ({...row}));
-
   const used = new Set();
 
   let max = highestNo(result);
@@ -508,9 +538,7 @@ function assignRecordNumbers(records) {
     if (recordStation(row) !== 1) continue;
 
     if (!validNo(row.no)) {
-
       row.no = ++max;
-
     }
 
   }
@@ -520,9 +548,7 @@ function assignRecordNumbers(records) {
 }
 
 function nextRecordNo(records) {
-
   return highestNo(records) + 1;
-
 }
 
 // ==========================================
@@ -583,15 +609,17 @@ const tableColumns = [
 
   ...fields.slice(2, 6).map(fieldColumn),
 
-  ...['Console fail（次）', 'Pin fail（次）'].map(
+  // Test result 三項 Fail
 
-    (name, i) => ({
-      name,
-      group: 'Test result',
-      read: row => failureCounts(row)?.[i]
-    })
-
-  ),
+  ...[
+    'Console fail（次）',
+    'Pin fail（次）',
+    'Link rate check fail（次）'
+  ].map((name, i) => ({
+    name,
+    group: 'Test result',
+    read: row => failureCounts(row)?.[i]
+  })),
 
   {
     key: 'rate',
@@ -610,14 +638,12 @@ const tableColumns = [
     read: row => row.ports[i] ? '✓' : '—'
   })),
 
-  // 維護操作欄位
-
   {
     key: 'operation',
     name: '維護操作'
   },
 
-  // 備註固定在表格最右側
+  // 備註固定在最右側
 
   {
     key: 'notes',
@@ -660,15 +686,11 @@ for (const column of tableColumns) {
   head.scope = 'col';
 
   if (column.key === 'no') {
-
     head.className = 'no-column';
-
   }
 
   if (column.key === 'notes') {
-
     head.className = 'notes-column';
-
   }
 
   // 維護操作不需要篩選器
@@ -677,6 +699,7 @@ for (const column of tableColumns) {
 
     head.rowSpan = 2;
     head.textContent = column.name;
+
     operationHead = head;
 
     q('#heads').append(head);
@@ -737,14 +760,12 @@ for (const column of tableColumns) {
   };
 
   filterControls.push({
-
     control,
     read,
     label,
     caption,
     name: column.name,
     placeholder: '全部'
-
   });
 
   control.addEventListener('change', draw);
@@ -776,15 +797,11 @@ function updateFilterOptions() {
     );
 
     for (const value of values) {
-
       control.add(new Option(value, value));
-
     }
 
     if (values.includes(selected)) {
-
       control.value = selected;
-
     }
 
   }
@@ -857,9 +874,7 @@ q('#note-query').addEventListener('input', draw);
 q('#clear-filters').onclick = () => {
 
   for (const {control} of filterControls) {
-
     control.value = '';
-
   }
 
   q('#note-query').value = '';
@@ -891,9 +906,7 @@ q('#manage').onclick = () => {
   manager = !manager;
 
   if (!manager) {
-
     accessToken = '';
-
   }
 
   draw();
@@ -905,7 +918,6 @@ async function copyText(text, message) {
   try {
 
     await navigator.clipboard.writeText(text);
-
     feedback.textContent = message;
 
   } catch {
@@ -926,44 +938,67 @@ q('#share').onclick = () => {
 };
 
 // ==========================================
-// Fail Rate 計算
+// Fail Rate 計算：三項取最大值
 // ==========================================
 
 const consoleInput = q('#console-count');
 const pinInput = q('#pin-count');
+const linkInput = q('#link-count');
+
+const failInputs = [
+  consoleInput,
+  pinInput,
+  linkInput
+];
+
+function validCount(n) {
+
+  return Number.isSafeInteger(n) && n >= 0;
+
+}
 
 function failureCounts(row) {
 
-  if (
+  if (!row) return null;
 
-    Number.isSafeInteger(row?.consoleFails) &&
-    Number.isSafeInteger(row?.pinFails) &&
-    row.consoleFails >= 0 &&
-    row.pinFails >= 0
+  const legacyPass =
+    row.values?.[slot.result] === 'Pass';
 
-  ) {
+  const counts = [
 
-    return [row.consoleFails, row.pinFails];
+    validCount(row.consoleFails)
+      ? row.consoleFails
+      : (legacyPass ? 0 : null),
 
-  }
+    validCount(row.pinFails)
+      ? row.pinFails
+      : (legacyPass ? 0 : null),
 
-  return row?.values[slot.result] === 'Pass'
-    ? [0, 0]
-    : null;
+    validCount(row.linkFails)
+      ? row.linkFails
+      : null
+
+  ];
+
+  return counts.every(n => n === null)
+    ? null
+    : counts;
 
 }
+
+// Fail rate = Max(Console, Pin, Link) / Run trials
 
 function failRate(counts, trials) {
 
   const total = Number(trials);
 
   if (
-
     !counts ||
+    counts.length !== 3 ||
+    !counts.every(validCount) ||
     !Number.isSafeInteger(total) ||
     total <= 0 ||
     Math.max(...counts) > total
-
   ) {
 
     return '—';
@@ -979,36 +1014,33 @@ function failRate(counts, trials) {
 
 }
 
-function countedResult([consoleFails, pinFails]) {
+function countedResult(counts) {
 
-  if (consoleFails && pinFails) {
+  const labels = [
+    'Console check fail',
+    'Pin fail',
+    'Link rate check fail'
+  ];
 
-    return 'Console check fail + Pin fail';
+  const failed = labels.filter(
+    (_, i) => counts[i] > 0
+  );
 
-  }
-
-  if (consoleFails) return 'Console check fail';
-
-  if (pinFails) return 'Pin fail';
-
-  return 'Pass';
+  return failed.length
+    ? failed.join(' + ')
+    : (counts.every(validCount) ? 'Pass' : '進行中');
 
 }
 
 function formCounts() {
 
-  if (!consoleInput.value || !pinInput.value) {
+  const counts = failInputs.map(input =>
+    input.value === '' ? null : input.valueAsNumber
+  );
 
-    return null;
-
-  }
-
-  return [
-
-    consoleInput.valueAsNumber,
-    pinInput.valueAsNumber
-
-  ];
+  return counts.every(n => n === null)
+    ? null
+    : counts;
 
 }
 
@@ -1016,36 +1048,24 @@ function validateCounts() {
 
   const total = inputs.trials.valueAsNumber;
 
-  const hasCounts =
-    consoleInput.value !== '' ||
-    pinInput.value !== '';
+  const hasCounts = failInputs.some(
+    input => input.value !== ''
+  );
 
-  for (const input of [consoleInput, pinInput]) {
+  for (const input of failInputs) {
 
     let message = '';
 
-    if (hasCounts && !input.value) {
-
-      message = '請填寫兩項失敗次數，沒有失敗請填 0。';
-
-    } else if (
-
-      input.value &&
-
-      (
-        !Number.isSafeInteger(input.valueAsNumber) ||
-        input.valueAsNumber < 0
-      )
-
+    if (
+      input.value !== '' &&
+      !validCount(input.valueAsNumber)
     ) {
 
       message = '請輸入非負整數。';
 
     } else if (
-
-      input.value &&
+      input.value !== '' &&
       input.valueAsNumber > total
-
     ) {
 
       message = '失敗次數不可大於 Run trials。';
@@ -1058,36 +1078,39 @@ function validateCounts() {
 
   inputs.trials.setCustomValidity(
 
-    hasCounts && !Number.isSafeInteger(total)
+    hasCounts &&
+    (!Number.isSafeInteger(total) || total <= 0)
 
-      ? '請輸入整數 Run trials。'
+      ? '請輸入大於 0 的整數 Run trials。'
 
       : ''
 
   );
 
   const valid = [
-
     inputs.trials,
-    consoleInput,
-    pinInput
-
+    ...failInputs
   ].every(input => input.validity.valid);
+
+  const counts = formCounts();
+
+  const rate = valid
+    ? failRate(counts, total)
+    : '—';
 
   q('#rate-preview').textContent =
 
-    'Fail rate　' +
+    'Fail rate　' + rate +
 
-    (valid ? failRate(formCounts(), total) : '—');
+    (counts && !counts.every(validCount)
+      ? '（三項皆須填寫，無失敗請填 0）'
+      : '');
 
 }
 
 for (const input of [
-
   inputs.trials,
-  consoleInput,
-  pinInput
-
+  ...failInputs
 ]) {
 
   input.addEventListener('input', validateCounts);
@@ -1107,9 +1130,7 @@ function draw() {
     : '顯示維護工具';
 
   const visibleColumns = tableColumns.filter(
-
     column => column.key !== 'operation' || manager
-
   );
 
   const columnCount = visibleColumns.length;
@@ -1128,9 +1149,7 @@ function draw() {
     cell.className = 'empty';
 
     cell.textContent = rows.length
-
       ? '沒有符合篩選條件的紀錄。'
-
       : '尚無已發布的測試紀錄。';
 
   }
@@ -1171,23 +1190,13 @@ function draw() {
 
       const value = column.read(r);
 
-      // No. 樣式
-
       if (column.key === 'no') {
-
         cell.className = 'no-column';
-
       }
-
-      // 備註樣式
 
       if (column.key === 'notes') {
-
         cell.className = 'notes-column';
-
       }
-
-      // 維護模式下點擊版號編輯
 
       if (column.key === 'board' && manager) {
 
@@ -1207,16 +1216,16 @@ function draw() {
 
       if (column.group && value != null) {
 
-        cell.className = value > 0 ? 'fail' : 'pass';
+        cell.className = value > 0
+          ? 'fail'
+          : 'pass';
 
       }
 
       if (
-
         column.group &&
         value == null &&
         r.values[slot.result]
-
       ) {
 
         cell.title = r.values[slot.result];
@@ -1224,21 +1233,14 @@ function draw() {
       }
 
       if (column.key === 'rate') {
-
         cell.className = 'rate';
-
       }
 
       if (column.key === 'port' && value === '✓') {
-
         cell.className = 'port';
-
       }
 
     }
-
-    // 備註已整合至最右欄
-    // 不再額外建立備註列
 
   });
 
@@ -1259,19 +1261,14 @@ function openRow(r) {
   q('form').reset();
 
   q('#auth-area').hidden = Boolean(accessToken);
-
   q('#write-token').required = !accessToken;
-
   q('#save-status').textContent = '';
 
   q('#title').textContent = r
-
     ? 'No. ' + formatNo(r.no) + ' · 編輯測試'
-
     : '新增測試';
 
   q('#delete').hidden = !r;
-
   q('#delete').disabled = false;
 
   for (const [key, input] of Object.entries(inputs)) {
@@ -1288,15 +1285,11 @@ function openRow(r) {
   }
 
   const identity = r
-
     ? boardInfo(r)
-
     : {stage:'', board:''};
 
   stageInput.value = identity.stage;
-
   inputs.board.value = identity.board;
-
   fwInput.value = r?.fw ?? '';
 
   checks.forEach((input, i) => {
@@ -1307,11 +1300,13 @@ function openRow(r) {
 
   q('#notes').value = r?.notes ?? '';
 
+  // 讀取三項 Fail 次數
+
   const counts = failureCounts(r);
 
   consoleInput.value = counts?.[0] ?? '';
-
   pinInput.value = counts?.[1] ?? '';
+  linkInput.value = counts?.[2] ?? '';
 
   validateCounts();
 
@@ -1348,23 +1343,17 @@ function normalizeRow(row) {
   const values = row.values.length === 8
 
     ? [
-
         ...row.values.slice(0, 2),
         '',
         ...row.values.slice(2)
-
       ]
 
     : row.values;
 
   return {
-
     ...row,
-
     values,
-
     fw: typeof row.fw === 'string' ? row.fw : ''
-
   };
 
 }
@@ -1382,21 +1371,15 @@ function prepareRecords(records) {
 async function githubRequest(url, token, options = {}) {
 
   const headers = {
-
     Accept: 'application/vnd.github+json'
-
   };
 
   if (token) {
-
     headers.Authorization = 'Bearer ' + token;
-
   }
 
   if (options.body) {
-
     headers['Content-Type'] = 'application/json';
-
   }
 
   let response;
@@ -1404,15 +1387,10 @@ async function githubRequest(url, token, options = {}) {
   try {
 
     response = await fetch(url, {
-
       ...options,
-
       headers,
-
       cache: 'no-store',
-
       redirect: 'error'
-
     });
 
   } catch {
@@ -1442,11 +1420,8 @@ async function githubRequest(url, token, options = {}) {
   };
 
   const error = Error(
-
     messages[response.status] ||
-
     'GitHub 回應錯誤（' + response.status + '）'
-
   );
 
   error.status = response.status;
@@ -1458,19 +1433,14 @@ async function githubRequest(url, token, options = {}) {
 async function readSource(token) {
 
   const file = await githubRequest(
-
     dataEndpoint + '?ref=main',
-
     token
-
   );
 
   if (
-
     file.encoding !== 'base64' ||
     !file.content ||
     !file.sha
-
   ) {
 
     throw Error('無法辨識資料檔格式。');
@@ -1478,17 +1448,12 @@ async function readSource(token) {
   }
 
   const bytes = Uint8Array.from(
-
     atob(file.content),
-
     char => char.charCodeAt(0)
-
   );
 
   const records = JSON.parse(
-
     new TextDecoder().decode(bytes)
-
   );
 
   if (!Array.isArray(records)) {
@@ -1498,11 +1463,8 @@ async function readSource(token) {
   }
 
   return {
-
     records,
-
     sha: file.sha
-
   };
 
 }
@@ -1510,21 +1472,14 @@ async function readSource(token) {
 async function writeRecords(records, sha, token, message) {
 
   const bytes = new TextEncoder().encode(
-
     JSON.stringify(records, null, 2) + '\n'
-
   );
 
   const content = btoa(
-
     Array.from(
-
       bytes,
-
       byte => String.fromCharCode(byte)
-
     ).join('')
-
   );
 
   await githubRequest(
@@ -1538,15 +1493,10 @@ async function writeRecords(records, sha, token, message) {
       method: 'PUT',
 
       body: JSON.stringify({
-
         message,
-
         branch: 'main',
-
         sha,
-
         content
-
       })
 
     }
@@ -1566,15 +1516,11 @@ async function saveRecord(row, original, token) {
   for (let attempt = 0; attempt < 2; attempt++) {
 
     const source = await readSource(token);
-
     const records = assignRecordNumbers(source.records);
-
     const sha = source.sha;
 
     const index = records.findIndex(
-
       item => item.id === row.id
-
     );
 
     let savedRow;
@@ -1588,20 +1534,14 @@ async function saveRecord(row, original, token) {
       }
 
       savedRow = {
-
         ...row,
-
         no: records[index].no
-
       };
 
       if (
-
         recordStation(records[index]) === 1 &&
-
         JSON.stringify(normalizeRow(records[index])) ===
         JSON.stringify(normalizeRow(savedRow))
-
       ) {
 
         return records;
@@ -1609,18 +1549,13 @@ async function saveRecord(row, original, token) {
       }
 
       if (
-
         recordStation(records[index]) !== 1 ||
-
         JSON.stringify(normalizeRow(records[index])) !==
         JSON.stringify(original)
-
       ) {
 
         throw Error(
-
           '這筆紀錄已由其他人更新，請重新整理後再編輯。'
-
         );
 
       }
@@ -1632,20 +1567,14 @@ async function saveRecord(row, original, token) {
       if (index >= 0) {
 
         const candidate = {
-
           ...row,
-
           no: records[index].no
-
         };
 
         if (
-
           recordStation(records[index]) === 1 &&
-
           JSON.stringify(normalizeRow(records[index])) ===
           JSON.stringify(normalizeRow(candidate))
-
         ) {
 
           return records;
@@ -1657,11 +1586,8 @@ async function saveRecord(row, original, token) {
       }
 
       savedRow = {
-
         ...row,
-
         no: nextRecordNo(records)
-
       };
 
       records.unshift(savedRow);
@@ -1673,13 +1599,10 @@ async function saveRecord(row, original, token) {
       return await writeRecords(
 
         records,
-
         sha,
-
         token,
 
         (original ? '更新' : '新增') +
-
         '測試紀錄 No.' + formatNo(savedRow.no)
 
       );
@@ -1713,9 +1636,7 @@ q('form').onsubmit = async e => {
   const counts = formCounts();
 
   const previous = rows.find(
-
     r => r.id === editing
-
   );
 
   if (editing && !previous) {
@@ -1738,9 +1659,7 @@ q('form').onsubmit = async e => {
       : '進行中';
 
   const values = previous
-
     ? [...previous.values]
-
     : Array(9).fill('');
 
   for (const [key, input] of Object.entries(inputs)) {
@@ -1763,9 +1682,13 @@ q('form').onsubmit = async e => {
 
     fw: fwInput.value.trim(),
 
+    // 儲存三項 Fail 次數
+
     consoleFails: counts?.[0] ?? null,
 
     pinFails: counts?.[1] ?? null,
+
+    linkFails: counts?.[2] ?? null,
 
     values,
 
@@ -1776,7 +1699,6 @@ q('form').onsubmit = async e => {
   };
 
   const token =
-
     accessToken || q('#write-token').value.trim();
 
   if (!token) {
@@ -1795,13 +1717,9 @@ q('form').onsubmit = async e => {
   try {
 
     const saved = await saveRecord(
-
       row,
-
       previous,
-
       token
-
     );
 
     allRecords = prepareRecords(saved);
@@ -1811,7 +1729,6 @@ q('form').onsubmit = async e => {
     );
 
     accessToken = token;
-
     manager = true;
 
     q('dialog').close();
@@ -1819,17 +1736,13 @@ q('form').onsubmit = async e => {
     q('#note-query').value = '';
 
     for (const {control} of filterControls) {
-
       control.value = '';
-
     }
 
     refreshStationRows();
 
     feedback.textContent =
-
       'No. ' + formatNo(savedRow?.no) +
-
       ' 測試紀錄已儲存。';
 
   } catch (error) {
@@ -1853,40 +1766,29 @@ async function deleteRecord(original, token) {
   for (let attempt = 0; attempt < 2; attempt++) {
 
     const source = await readSource(token);
-
     const records = assignRecordNumbers(source.records);
-
     const sha = source.sha;
 
     const index = records.findIndex(
-
       item => item.id === original.id
-
     );
 
     if (index < 0) {
 
       throw Error(
-
         '這筆紀錄已不存在，請重新整理。'
-
       );
 
     }
 
     if (
-
       recordStation(records[index]) !== 1 ||
-
       JSON.stringify(normalizeRow(records[index])) !==
       JSON.stringify(original)
-
     ) {
 
       throw Error(
-
         '這筆紀錄已異動，請重新整理後再刪除。'
-
       );
 
     }
@@ -1902,9 +1804,7 @@ async function deleteRecord(original, token) {
     if (highestNo(records) < maxBefore) {
 
       const remaining = records.find(
-
         item => recordStation(item) === 1
-
       );
 
       if (remaining) {
@@ -1920,11 +1820,8 @@ async function deleteRecord(original, token) {
       return await writeRecords(
 
         records,
-
         sha,
-
         token,
-
         '刪除測試紀錄 No.' + formatNo(original.no)
 
       );
@@ -1952,21 +1849,17 @@ q('#delete').onclick = async () => {
   if (saving || !manager || !editing) return;
 
   const original = rows.find(
-
     row => row.id === editing
-
   );
 
   if (!original) return;
 
   const token =
-
     accessToken || q('#write-token').value.trim();
 
   if (!token) {
 
     q('#save-status').textContent =
-
       '請先輸入 GitHub 維護權杖。';
 
     q('#write-token').focus();
@@ -2000,11 +1893,8 @@ q('#delete').onclick = async () => {
   try {
 
     const saved = await deleteRecord(
-
       original,
-
       token
-
     );
 
     allRecords = prepareRecords(saved);
@@ -2018,9 +1908,7 @@ q('#delete').onclick = async () => {
     refreshStationRows();
 
     feedback.textContent =
-
       '已刪除 No. ' + formatNo(original.no) +
-
       ' 測試紀錄：' + board;
 
   } catch (error) {
@@ -2086,11 +1974,8 @@ async function start() {
     } catch {
 
       const response = await fetch(
-
         'records.json',
-
         {cache: 'no-store'}
-
       );
 
       if (!response.ok) throw Error();
@@ -2098,7 +1983,6 @@ async function start() {
       records = await response.json();
 
       q('small').textContent =
-
         '目前顯示最近一次部署的資料。';
 
     }
@@ -2112,19 +1996,20 @@ async function start() {
   } catch {
 
     q('small').textContent =
-
       '讀取共用資料失敗，請重新整理。';
+
   }
+
 }
+
 // 移除舊站點網址 Hash
 
 if (location.hash) {
+
   history.replaceState(
     null,
     '',
-
     location.pathname + location.search
-
   );
 
 }
