@@ -2,9 +2,9 @@
   {
     "id": "ac0557f7-0333-40c8-bb10-8788d1d6458a",
     "station": 1,
-    "stage": "EVT2",
+    "stage": "EVT3",
     "fw": "261210_0526",
-    "consoleFails": 0,
+    "consoleFails": 1,
     "pinFails": 0,
     "linkFails": 0,
     "values": [
@@ -14,8 +14,8 @@
       "4GB",
       "52",
       "52",
-      "1",
-      "Pass",
+      "",
+      "Console check fail",
       "N"
     ],
     "ports": [
