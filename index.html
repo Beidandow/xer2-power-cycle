@@ -159,6 +159,38 @@ th:has(.header-filter){padding-block:5px}
   main{padding:24px 12px}
   .grid{gap:8px}
 }
+
+/* ===== Compact Dashboard Layout：桌面 100% 縮放 ===== */
+body{font-size:13px}
+header{padding:8px 2vw;gap:10px}
+header b{padding:4px 8px}
+main{max-width:100%;padding:12px 1vw}
+h1{font-size:30px}
+article{margin-top:12px}
+.bar{padding:8px 10px;gap:6px}
+h2{font-size:16px}
+.filter-bar{padding:0 10px 8px;gap:8px}
+.scroll{max-width:100%;overflow-x:auto}
+table{width:100%;white-space:normal;table-layout:auto}
+th{font-size:12px;padding:5px 4px;font-weight:600;line-height:1.25}
+td{font-size:13px;padding:5px 4px;line-height:1.25;white-space:nowrap}
+.no-column{min-width:35px}
+.header-filter{min-height:20px;gap:3px;max-width:100%}
+.header-filter span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.header-filter::after{flex-shrink:0}
+th:has(.header-filter){padding-block:3px}
+.notes-column{min-width:95px;max-width:180px;font-size:12px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+article button{font-size:12px;padding:4px 6px;line-height:1.2}
+.actions{gap:6px}
+small{margin-top:8px}
+/* 編輯視窗保持適合閱讀與輸入的大小 */
+dialog{font-size:14px}
+@media(max-width:700px){
+  main{padding:10px 6px}
+  h1{font-size:24px}
+  .bar{flex-wrap:wrap}
+}
+
 </style>
 </head>
 
