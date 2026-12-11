@@ -599,12 +599,28 @@ function nextRecordNo(records) {
 }
 
 // Ignore derived sequence numbers when checking for concurrent data edits.
-function sameRecord(a, b) {
+function sameRecord(a, b, ignoreUpdatedAt = false) {
   const comparable = row => {
     const {no, noHighWater, ...data} = normalizeRow(row);
+    if (ignoreUpdatedAt) delete data.updatedAt;
     return JSON.stringify(Object.keys(data).sort().map(key => [key, data[key]]));
   };
   return comparable(a) === comparable(b);
+}
+
+// Store ISO timestamps in UTC; display them in Taiwan time.
+function formatLastEdited(value) {
+  if (typeof value !== 'string' || !value.trim()) return '—';
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '—';
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Taipei',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(date).map(part => [part.type, part.value]));
+  return parts.year + '-' + parts.month + '-' + parts.day + ' ' +
+    parts.hour + ':' + parts.minute + ':' + parts.second;
 }
 
 // ==========================================
@@ -703,6 +719,12 @@ const tableColumns = [
   {
     key: 'operation',
     name: 'EDIT'
+  },
+
+  {
+    key: 'updatedAt',
+    name: '最後編輯時間',
+    read: row => formatLastEdited(row.updatedAt)
   },
 
   // 備註固定在最右側
@@ -1595,6 +1617,7 @@ async function writeRecords(records, sha, token, message) {
 // ==========================================
 
 async function saveRecord(row, original, token) {
+  const updatedAt = new Date().toISOString();
 
   for (let attempt = 0; attempt < 2; attempt++) {
 
@@ -1623,7 +1646,7 @@ async function saveRecord(row, original, token) {
 
       if (
         recordStation(records[index]) === 1 &&
-        sameRecord(records[index], savedRow)
+        sameRecord(records[index], savedRow, true)
       ) {
 
         return records;
@@ -1654,7 +1677,7 @@ async function saveRecord(row, original, token) {
 
         if (
           recordStation(records[index]) === 1 &&
-          sameRecord(records[index], candidate)
+          sameRecord(records[index], candidate, true)
         ) {
 
           return records;
@@ -1674,6 +1697,8 @@ async function saveRecord(row, original, token) {
 
     }
 
+    // Only the record actually added or edited receives a new timestamp.
+    savedRow.updatedAt = updatedAt;
     const renumbered = assignRecordNumbers(records);
     savedRow = renumbered.find(item => item.id === row.id);
 
