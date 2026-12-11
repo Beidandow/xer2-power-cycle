@@ -180,7 +180,7 @@ td{font-size:13px;padding:5px 3px;line-height:1.25;white-space:nowrap}
 .header-filter{min-height:20px;gap:3px;max-width:none;white-space:nowrap;flex-wrap:nowrap}
 .header-filter span{min-width:max-content;white-space:nowrap;overflow-wrap:normal;word-break:normal}
 /* Port 表頭固定兩行，其他表頭維持單行 */
-.header-filter.port-header span{white-space:pre;text-align:center;line-height:1.2}
+.header-filter.port-header span,.header-filter.relay-header span{white-space:pre;text-align:center;line-height:1.2}
 .header-filter::after{flex-shrink:0}
 th:has(.header-filter){padding-block:3px}
 .notes-column{min-width:95px;max-width:180px;font-size:12px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -820,11 +820,12 @@ for (const column of tableColumns) {
   const label = el('label');
   label.className = 'header-filter';
   if (column.key === 'port') label.classList.add('port-header');
+  if (column.name === 'Relay Board') label.classList.add('relay-header');
 
   const caption = el('span');
   caption.textContent = column.key === 'port'
     ? column.name.replace(' · ', '\n')
-    : column.name;
+    : column.name === 'Relay Board' ? 'Relay\nBoard' : column.name;
 
   const control = el('select');
 
@@ -908,7 +909,7 @@ function matchingRows() {
 
     const heading = label.classList.contains('port-header')
       ? name.replace(' · ', '\n')
-      : name;
+      : label.classList.contains('relay-header') ? 'Relay\nBoard' : name;
     caption.textContent = control.value
       ? heading + ' · ' + control.value
       : heading;
