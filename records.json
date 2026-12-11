@@ -1,5 +1,35 @@
 [
   {
+    "id": "a816b26c-6a64-4754-9e0b-45f10dd85228",
+    "station": 1,
+    "stage": "EVT3",
+    "fw": "261207_1025",
+    "testStatus": "testing",
+    "consoleFails": 0,
+    "pinFails": 0,
+    "linkFails": 0,
+    "values": [
+      "2026-12-11",
+      "#237",
+      "",
+      "4GB",
+      "52",
+      "200",
+      "1",
+      "Pass",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "notes": "改RF IC sequence",
+    "no": 18,
+    "updatedAt": "2026-12-11T06:21:57.873Z"
+  },
+  {
     "id": "801ccf52-784b-4e93-aacf-94ccd0000e90",
     "station": 1,
     "stage": "EVT3",
