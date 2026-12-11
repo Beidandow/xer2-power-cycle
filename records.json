@@ -119,7 +119,7 @@
   },
   {
     "id": "589b09b9-e125-4bde-9fbc-314db612372e",
-    "stage": "EVT3",
+    "stage": "EVT1",
     "fw": "261201_0937",
     "consoleFails": 142,
     "pinFails": 38,
@@ -144,8 +144,8 @@
     "no": 12,
     "station": 1,
     "linkFails": 124,
-    "testStatus": "testing",
-    "updatedAt": "2026-12-11T01:27:57.323Z"
+    "testStatus": "completed",
+    "updatedAt": "2026-12-11T02:44:20.149Z"
   },
   {
     "id": "7745587e-5ed0-4207-be67-1a5f7bd71fa9",
