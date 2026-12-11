@@ -34,7 +34,7 @@
     "station": 1,
     "stage": "EVT1",
     "fw": "261207_1025",
-    "testStatus": "testing",
+    "testStatus": "completed",
     "consoleFails": 1,
     "pinFails": 1,
     "linkFails": 1,
@@ -57,7 +57,7 @@
     ],
     "notes": "CSP Uboot52 HS200\n22th fail",
     "no": 16,
-    "updatedAt": "2026-12-11T05:23:21.974Z"
+    "updatedAt": "2026-12-11T06:21:00.005Z"
   },
   {
     "id": "e80f46d5-cd90-4c37-9a66-73cf8614ef3a",
