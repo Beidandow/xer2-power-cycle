@@ -15,7 +15,7 @@
       "4GB",
       "52",
       "200",
-      "292",
+      "293",
       "進行中",
       "N"
     ],
@@ -26,7 +26,8 @@
       false
     ],
     "notes": "",
-    "no": 15
+    "no": 15,
+    "updatedAt": "2026-12-11T01:27:49.958Z"
   },
   {
     "id": "ac0557f7-0333-40c8-bb10-8788d1d6458a",
@@ -279,7 +280,7 @@
       false
     ],
     "notes": "",
-    "no": 6,
+    "no": 5,
     "station": 1,
     "linkFails": 0
   },
@@ -307,7 +308,7 @@
       false
     ],
     "notes": "R412 emmc clk resistor 33 ohm -> 0 ohm",
-    "no": 5,
+    "no": 6,
     "station": 1,
     "linkFails": 0
   },
