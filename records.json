@@ -4,8 +4,8 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261207_1025",
-    "testStatus": "testing",
-    "consoleFails": 0,
+    "testStatus": "completed",
+    "consoleFails": 2,
     "pinFails": 0,
     "linkFails": 0,
     "values": [
@@ -15,8 +15,8 @@
       "4GB",
       "52",
       "200",
-      "1",
-      "Pass",
+      "35",
+      "Console check fail",
       "N"
     ],
     "ports": [
@@ -27,7 +27,7 @@
     ],
     "notes": "改RF IC sequence",
     "no": 18,
-    "updatedAt": "2026-12-11T06:21:57.873Z"
+    "updatedAt": "2026-12-11T08:23:57.003Z"
   },
   {
     "id": "801ccf52-784b-4e93-aacf-94ccd0000e90",
