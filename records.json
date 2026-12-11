@@ -35,9 +35,9 @@
     "stage": "EVT1",
     "fw": "261207_1025",
     "testStatus": "testing",
-    "consoleFails": 2,
+    "consoleFails": 0,
     "pinFails": 0,
-    "linkFails": 1,
+    "linkFails": 0,
     "values": [
       "2026-12-11",
       "#83",
@@ -45,8 +45,8 @@
       "4GB",
       "52",
       "200",
-      "15",
-      "Console check fail + Link rate fail",
+      "1",
+      "Pass",
       "N"
     ],
     "ports": [
@@ -57,7 +57,7 @@
     ],
     "notes": "",
     "no": 16,
-    "updatedAt": "2026-12-11T03:21:58.605Z"
+    "updatedAt": "2026-12-11T03:28:36.467Z"
   },
   {
     "id": "e80f46d5-cd90-4c37-9a66-73cf8614ef3a",
