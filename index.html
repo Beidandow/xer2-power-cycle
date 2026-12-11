@@ -75,7 +75,7 @@ tr.testing-row > td:first-child {
 .status-completed { color: #357338; }
 
 
-/* 最右側備註欄位 */
+/* 備註欄位 */
 .notes-column{
   min-width:250px;
   max-width:400px;
@@ -668,6 +668,12 @@ const tableColumns = [
   },
 
   {
+    key: 'status',
+    name: '測試狀態',
+    read: row => testStatus(row) === 'testing' ? '測試中' : '已完成'
+  },
+
+  {
     key: 'board',
     name: '版號',
     read: row => boardInfo(row).board
@@ -679,13 +685,7 @@ const tableColumns = [
     read: row => row.fw ?? ''
   },
 
-  ...fields.slice(2, 6).map(fieldColumn),
-
-  {
-    key: 'status',
-    name: '測試狀態',
-    read: row => testStatus(row) === 'testing' ? '測試中' : '已完成'
-  },
+  ...fields.slice(2, 5).map(fieldColumn),
 
   // Test result 三項 Fail
 
@@ -698,6 +698,8 @@ const tableColumns = [
     group: 'Test result',
     read: row => failureCounts(row)?.[i]
   })),
+
+  fieldColumn(fields[5]),
 
   {
     key: 'rate',
@@ -722,17 +724,15 @@ const tableColumns = [
   },
 
   {
-    key: 'updatedAt',
-    name: '最後編輯時間',
-    read: row => formatLastEdited(row.updatedAt)
-  },
-
-  // 備註固定在最右側
-
-  {
     key: 'notes',
     name: '備註',
     read: row => row.notes ?? ''
+  },
+
+  {
+    key: 'updatedAt',
+    name: '最後更新',
+    read: row => formatLastEdited(row.updatedAt)
   }
 
 ];
