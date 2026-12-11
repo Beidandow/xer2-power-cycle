@@ -464,7 +464,7 @@
   {
     "id": "95cc27d0-17cd-4947-a7b9-281e2c65e20c",
     "stage": "EVT2",
-    "fw": "261201_0937",
+    "fw": "",
     "consoleFails": 0,
     "pinFails": 0,
     "values": [
@@ -487,7 +487,9 @@
     "notes": "",
     "no": 2,
     "station": 1,
-    "linkFails": 0
+    "linkFails": 0,
+    "testStatus": "completed",
+    "updatedAt": "2026-12-11T09:22:48.579Z"
   },
   {
     "id": "fa62c7ed-c40f-4eb8-9a8b-83a2d2a100d0",
