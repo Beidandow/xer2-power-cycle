@@ -65,9 +65,9 @@
     "stage": "EVT1",
     "fw": "261207_1025",
     "testStatus": "completed",
-    "consoleFails": 1,
+    "consoleFails": 4,
     "pinFails": 1,
-    "linkFails": 1,
+    "linkFails": 3,
     "values": [
       "2026-12-11",
       "#83",
@@ -85,9 +85,9 @@
       true,
       false
     ],
-    "notes": "CSP Uboot52 HS200\n22th fail",
+    "notes": "CSP Uboot52 HS200\n22th fail emmc i/o error",
     "no": 16,
-    "updatedAt": "2026-12-11T06:21:00.005Z"
+    "updatedAt": "2026-12-11T06:24:16.251Z"
   },
   {
     "id": "e80f46d5-cd90-4c37-9a66-73cf8614ef3a",
