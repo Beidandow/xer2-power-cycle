@@ -5,9 +5,9 @@
     "stage": "EVT3",
     "fw": "261203_0853",
     "testStatus": "testing",
-    "consoleFails": null,
-    "pinFails": null,
-    "linkFails": null,
+    "consoleFails": 0,
+    "pinFails": 0,
+    "linkFails": 0,
     "values": [
       "2026-12-10",
       "#238",
@@ -16,7 +16,7 @@
       "52",
       "200",
       "293",
-      "進行中",
+      "Pass",
       "N"
     ],
     "ports": [
@@ -27,7 +27,7 @@
     ],
     "notes": "",
     "no": 15,
-    "updatedAt": "2026-12-11T01:27:49.958Z"
+    "updatedAt": "2026-12-11T01:32:35.133Z"
   },
   {
     "id": "ac0557f7-0333-40c8-bb10-8788d1d6458a",
