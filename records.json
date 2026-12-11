@@ -34,7 +34,7 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261207_1025",
-    "testStatus": "testing",
+    "testStatus": "completed",
     "consoleFails": 0,
     "pinFails": 0,
     "linkFails": 0,
@@ -55,9 +55,9 @@
       true,
       false
     ],
-    "notes": "CSP Uboot52 HS200",
+    "notes": "CSP Uboot52 HS200\n假日停電先暫停測試",
     "no": 17,
-    "updatedAt": "2026-12-11T10:17:05.746Z"
+    "updatedAt": "2026-12-11T10:18:06.035Z"
   },
   {
     "id": "2c65db7e-17e8-426b-bae3-6f4a414edd11",
