@@ -35,9 +35,9 @@
     "stage": "EVT1",
     "fw": "261207_1025",
     "testStatus": "testing",
-    "consoleFails": 0,
-    "pinFails": 0,
-    "linkFails": 0,
+    "consoleFails": 1,
+    "pinFails": 1,
+    "linkFails": 1,
     "values": [
       "2026-12-11",
       "#83",
@@ -45,8 +45,8 @@
       "4GB",
       "52",
       "200",
-      "7",
-      "Pass",
+      "35",
+      "Console check fail + Pin fail + Link rate fail",
       "N"
     ],
     "ports": [
@@ -55,9 +55,9 @@
       true,
       false
     ],
-    "notes": "CSP Uboot52 HS200",
+    "notes": "CSP Uboot52 HS200\n22th fail",
     "no": 16,
-    "updatedAt": "2026-12-11T04:01:10.484Z"
+    "updatedAt": "2026-12-11T05:23:21.974Z"
   },
   {
     "id": "e80f46d5-cd90-4c37-9a66-73cf8614ef3a",
