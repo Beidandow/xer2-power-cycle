@@ -100,7 +100,7 @@
       "4GB",
       "200",
       "200",
-      "916",
+      "917",
       "Console check fail + Pin fail + Link rate fail",
       "N"
     ],
@@ -114,7 +114,8 @@
     "no": 12,
     "station": 1,
     "linkFails": 124,
-    "testStatus": "testing"
+    "testStatus": "testing",
+    "updatedAt": "2026-12-11T01:27:57.323Z"
   },
   {
     "id": "7745587e-5ed0-4207-be67-1a5f7bd71fa9",
