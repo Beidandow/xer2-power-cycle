@@ -35,7 +35,7 @@
     "stage": "EVT3",
     "fw": "261207_1025",
     "testStatus": "testing",
-    "consoleFails": 1,
+    "consoleFails": 2,
     "pinFails": 0,
     "linkFails": 0,
     "values": [
@@ -57,7 +57,7 @@
     ],
     "notes": "CSP Uboot52 HS200\n70th console check fail",
     "no": 17,
-    "updatedAt": "2026-12-14T04:16:02.862Z"
+    "updatedAt": "2026-12-14T07:07:04.434Z"
   },
   {
     "id": "2c65db7e-17e8-426b-bae3-6f4a414edd11",
