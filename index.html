@@ -203,6 +203,18 @@ dialog{font-size:14px}
   .bar{flex-wrap:wrap}
 }
 
+td.notes-column .note-detail{
+  padding:2px 6px;border:0;background:transparent;color:#21624a;
+  font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;
+}
+.note-detail:hover,.note-detail:focus-visible{background:#e2f2ea}
+#note-detail-text{
+  position:fixed;z-index:10;max-width:min(360px,calc(100vw - 24px));
+  max-height:45vh;overflow:auto;box-sizing:border-box;
+  padding:10px 13px;border-radius:7px;background:#17323c;color:white;
+  font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
+  box-shadow:0 4px 14px #102e3b30;
+}
 </style>
 </head>
 
@@ -960,7 +972,7 @@ function matchingRows() {
       ? name.replace(' · ', '\n')
       : label.classList.contains('relay-header') ? 'Relay\nBoard' : name;
     caption.textContent = control.value
-      ? heading + ' · ' + control.value
+      ? heading + ' · ' + (name === '備註' && control.value !== '—' ? 'Detail' : control.value)
       : heading;
 
     label.classList.toggle(
@@ -1264,7 +1276,80 @@ for (const input of [
 // 繪製表格
 // ==========================================
 
+const noteTip = el('div');
+noteTip.id = 'note-detail-text';
+noteTip.role = 'tooltip';
+noteTip.hidden = true;
+document.body.append(noteTip);
+let activeDetail;
+let hideTimer;
+
+function hideDetail() {
+  clearTimeout(hideTimer);
+  activeDetail?.removeAttribute('aria-describedby');
+  activeDetail = null;
+  noteTip.hidden = true;
+}
+
+function scheduleHide() {
+  hideTimer = setTimeout(hideDetail, 180);
+}
+
+function showDetail(button, text) {
+  hideDetail();
+  activeDetail = button;
+  button.setAttribute('aria-describedby', noteTip.id);
+  noteTip.textContent = text;
+  noteTip.hidden = false;
+  noteTip.style.left = '0px';
+  noteTip.style.top = '0px';
+  const rect = button.getBoundingClientRect();
+  const left = rect.left + (rect.width - noteTip.offsetWidth) / 2;
+  const top = rect.bottom + 8 + noteTip.offsetHeight <= innerHeight - 8
+    ? rect.bottom + 8 : rect.top - 8 - noteTip.offsetHeight;
+  noteTip.style.left = Math.max(12, Math.min(left, innerWidth - noteTip.offsetWidth - 12)) + 'px';
+  noteTip.style.top = Math.max(8, top) + 'px';
+}
+
+noteTip.onpointerenter = () => clearTimeout(hideTimer);
+noteTip.onpointerleave = scheduleHide;
+document.addEventListener('pointerdown', event => {
+  if (event.target !== activeDetail && !noteTip.contains(event.target)) hideDetail();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') hideDetail();
+});
+window.addEventListener('resize', hideDetail);
+window.addEventListener('scroll', event => {
+  if (event.target !== noteTip) hideDetail();
+}, true);
+
+function detailButton(text) {
+  const button = el('button');
+  button.type = 'button';
+  button.className = 'note-detail';
+  button.textContent = 'Detail';
+  button.onpointerenter = event => {
+    if (event.pointerType === 'mouse') showDetail(button, text);
+  };
+  button.onpointerleave = event => {
+    if (event.pointerType === 'mouse') scheduleHide();
+  };
+  button.onfocus = () => {
+    if (button.matches(':focus-visible')) showDetail(button, text);
+  };
+  button.onblur = () => {
+    if (activeDetail === button) hideDetail();
+  };
+  button.onclick = event => {
+    if (event.pointerType === 'touch' && activeDetail === button) hideDetail();
+    else showDetail(button, text);
+  };
+  return button;
+}
+
 function draw() {
+  hideDetail();
 
   operationHead.hidden = !manager;
 
@@ -1343,6 +1428,10 @@ function draw() {
 
       if (column.key === 'notes') {
         cell.className = 'notes-column';
+        const note = String(value ?? '').trim();
+        if (note) cell.append(detailButton(note));
+        else cell.textContent = '—';
+        continue;
       }
 
       if (column.key === 'status') {
