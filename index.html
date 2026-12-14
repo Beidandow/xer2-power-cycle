@@ -766,7 +766,7 @@ function addGroupHeader(column, head) {
     button.type = 'button';
     button.className = 'group-toggle';
     button.textContent = name;
-    const group = {header, button, children: [], collapsed: false};
+    const group = {header, button, children: [], collapsed: true};
     button.onclick = () => {
       group.collapsed = !group.collapsed;
       draw();
