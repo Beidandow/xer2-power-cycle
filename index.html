@@ -34,7 +34,7 @@ table{
 th,td{
   font-size:16px;
   padding:14px 10px;
-  text-align:left;
+  text-align:center;
   border-top:1px solid #95aab0;
   vertical-align:middle;
 }
@@ -66,7 +66,7 @@ tr.testing-row:hover > td {
   background-color: #bbf7d0;
 }
 tr.testing-row > td:first-child {
-  border-left: 5px solid #22c55e;
+  box-shadow:inset 5px 0 #22c55e;
 }
 #test-status[data-status="testing"] {
   background-color: #dcfce7;
@@ -84,7 +84,7 @@ tr.testing-row > td:first-child {
   word-break:break-word;
   font-size:14px;
   line-height:1.6;
-  text-align:left;
+  text-align:center;
 }
 
 td.notes-column{
@@ -136,16 +136,13 @@ small{display:block;margin-top:14px;color:#516872}
 
 .failure-counts label{display:grid;gap:4px}
 .failure-counts output{grid-column:1/-1}
-.result-group,.fw-column,.group-summary{text-align:center}
-.fw-column .header-filter{gap:0;padding-inline:1em}
-.fw-column .header-filter::after{position:absolute;right:0}
 .result-group .group-toggle{
-  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
-  background:transparent;color:inherit;border:0;font:inherit;padding:4px 6px;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  background:transparent;color:inherit;border:0;font:inherit;padding:4px 1.25em;
   white-space:nowrap;min-height:24px;
 }
 .group-toggle:hover,.group-toggle:focus-visible{background:#dcebe6;color:#174d3d}
-.group-toggle::before{content:'−';font-size:1.2em;line-height:1}
+.group-toggle::before{position:absolute;left:.15em;content:'−';font-size:1.2em;line-height:1}
 .group-toggle[aria-expanded="false"]::before{content:'+'}
 .group-toggle.filtered{text-decoration:underline;text-underline-offset:3px}
 .group-summary{font-variant-numeric:tabular-nums;color:#355b67}
@@ -153,8 +150,8 @@ small{display:block;margin-top:14px;color:#516872}
 .filter-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 18px 14px}
 .filter-bar input{max-width:100%}
 .filter-bar output{color:#506570}
-.header-filter{position:relative;display:inline-flex;align-items:center;gap:.4em;min-height:32px;cursor:pointer}
-.header-filter::after{content:'';width:.42em;height:.42em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.header-filter{position:relative;display:inline-flex;align-items:center;padding-inline:.85em;min-height:32px;cursor:pointer}
+.header-filter::after{position:absolute;right:0;content:'';width:.42em;height:.42em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .header-filter select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .header-filter:focus-within{outline:2px solid #46774c;outline-offset:3px}
 .header-filter.active,#note-filter.active{color:#215b36;font-weight:700;text-decoration:underline;text-underline-offset:4px}
@@ -187,11 +184,10 @@ h2{font-size:16px}
 th{font-size:11px;padding:5px 4px;font-weight:600;line-height:1.25;white-space:nowrap;word-break:normal;overflow-wrap:normal}
 td{font-size:13px;padding:5px 3px;line-height:1.25;white-space:nowrap}
 .no-column{min-width:35px}
-.header-filter{min-height:20px;gap:3px;max-width:none;white-space:nowrap;flex-wrap:nowrap}
+.header-filter{min-height:20px;max-width:none;white-space:nowrap;flex-wrap:nowrap}
 .header-filter span{min-width:max-content;white-space:nowrap;overflow-wrap:normal;word-break:normal}
 /* Port 表頭固定兩行，其他表頭維持單行 */
 .header-filter.port-header span,.header-filter.relay-header span{white-space:pre;text-align:center;line-height:1.2}
-.header-filter::after{flex-shrink:0}
 th:has(.header-filter){padding-block:3px}
 .notes-column{min-width:95px;max-width:180px;font-size:12px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
 /* 表頭保持單行，僅備註內容可換行 */
@@ -861,7 +857,6 @@ for (const column of tableColumns) {
 
   }
 
-  if (column.key === 'fw') head.className = 'fw-column';
   if (column.group) {
     addGroupHeader(column, head);
   } else {
@@ -1319,7 +1314,6 @@ function draw() {
     for (const column of visibleColumns) {
 
       const cell = tr.insertCell();
-      if (column.key === 'fw') cell.className = 'fw-column';
       if (column.summary) {
         cell.className = 'group-summary';
         cell.title = column.hint;
