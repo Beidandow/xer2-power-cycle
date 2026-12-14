@@ -45,7 +45,7 @@
       "4GB",
       "52",
       "200",
-      "1232",
+      "1286",
       "Console check fail",
       "N"
     ],
@@ -55,9 +55,9 @@
       true,
       false
     ],
-    "notes": "CSP Uboot52 HS200\n70th console check fail",
+    "notes": "CSP Uboot52 HS200\n70th , 1266th fail",
     "no": 17,
-    "updatedAt": "2026-12-14T07:07:04.434Z"
+    "updatedAt": "2026-12-14T07:07:56.356Z"
   },
   {
     "id": "2c65db7e-17e8-426b-bae3-6f4a414edd11",
