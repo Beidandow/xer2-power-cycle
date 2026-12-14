@@ -136,7 +136,19 @@ small{display:block;margin-top:14px;color:#516872}
 
 .failure-counts label{display:grid;gap:4px}
 .failure-counts output{grid-column:1/-1}
-.result-group{text-align:center}
+.result-group,.fw-column,.group-summary{text-align:center}
+.fw-column .header-filter{gap:0;padding-inline:1em}
+.fw-column .header-filter::after{position:absolute;right:0}
+.result-group .group-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  background:transparent;color:inherit;border:0;font:inherit;padding:4px 6px;
+  white-space:nowrap;min-height:24px;
+}
+.group-toggle:hover,.group-toggle:focus-visible{background:#dcebe6;color:#174d3d}
+.group-toggle::before{content:'−';font-size:1.2em;line-height:1}
+.group-toggle[aria-expanded="false"]::before{content:'+'}
+.group-toggle.filtered{text-decoration:underline;text-underline-offset:3px}
+.group-summary{font-variant-numeric:tabular-nums;color:#355b67}
 .rate{font-variant-numeric:tabular-nums}
 .filter-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 18px 14px}
 .filter-bar input{max-width:100%}
@@ -695,7 +707,7 @@ const tableColumns = [
     'Link rate fail（次）'
   ].map((name, i) => ({
     name,
-    group: 'Test result',
+    group: 'Test Result',
     read: row => failureCounts(row)?.[i]
   })),
 
@@ -714,6 +726,7 @@ const tableColumns = [
 
   ...ports.map((name, i) => ({
     key: 'port',
+    group: 'Port 1–4',
     name,
     read: row => row.ports[i] ? '✓' : '—'
   })),
@@ -743,7 +756,65 @@ const display = value =>
 const filterControls = [];
 
 let optionsForRows;
-let resultGroup;
+const columnGroups = new Map();
+
+function addGroupHeader(column, head) {
+  const name = column.group;
+  if (!columnGroups.has(name)) {
+    const header = el('th');
+    header.scope = 'colgroup';
+    header.className = 'result-group';
+    const button = el('button');
+    button.type = 'button';
+    button.className = 'group-toggle';
+    button.textContent = name;
+    const group = {header, button, children: [], collapsed: false};
+    button.onclick = () => {
+      group.collapsed = !group.collapsed;
+      draw();
+    };
+    header.append(button);
+    q('#heads').append(header);
+    columnGroups.set(name, group);
+  }
+  columnGroups.get(name).children.push(head);
+  q('#result-heads').append(head);
+}
+
+function displayedColumns() {
+  let showDetails = false;
+  for (const [name, group] of columnGroups) {
+    const {header, button, children, collapsed} = group;
+    const filtered = children.some(head => head.querySelector('select').value !== '');
+    header.colSpan = collapsed ? 1 : children.length;
+    header.rowSpan = collapsed ? 2 : 1;
+    button.setAttribute('aria-expanded', String(!collapsed));
+    button.title = (collapsed ? '展開 ' : '收合 ') + name + (filtered ? '（已篩選）' : '');
+    button.classList.toggle('filtered', filtered);
+    for (const head of children) head.hidden = collapsed;
+    if (!collapsed) showDetails = true;
+  }
+  q('#result-heads').hidden = !showDetails;
+
+  const columns = [];
+  for (const column of tableColumns) {
+    if (column.key === 'operation' && !manager) continue;
+    if (!columnGroups.get(column.group)?.collapsed) {
+      columns.push(column);
+    } else if (columns.at(-1)?.summary !== column.group) {
+      const members = tableColumns.filter(item => item.group === column.group);
+      const isPort = column.key === 'port';
+      columns.push({
+        summary: column.group,
+        hint: members.map(item => item.name).join(' / '),
+        read: row => isPort
+          ? members.flatMap((item, i) => item.read(row) === '✓' ? [i + 1] : []).join(', ') || '—'
+          : members.map(item => display(item.read(row))).join(' / ')
+      });
+    }
+  }
+  return columns;
+}
 let operationHead;
 let allRecords = [];
 let rows = [];
@@ -792,24 +863,9 @@ for (const column of tableColumns) {
 
   }
 
+  if (column.key === 'fw') head.className = 'fw-column';
   if (column.group) {
-
-    if (!resultGroup) {
-
-      resultGroup = el('th');
-      resultGroup.scope = 'colgroup';
-      resultGroup.className = 'result-group';
-      resultGroup.textContent = column.group;
-
-      q('#heads').append(resultGroup);
-
-    }
-
-    q('#result-heads').append(head);
-
-    resultGroup.colSpan =
-      q('#result-heads').children.length;
-
+    addGroupHeader(column, head);
   } else {
 
     head.rowSpan = 2;
@@ -1223,13 +1279,9 @@ function draw() {
     ? '隱藏維護工具'
     : '顯示維護工具';
 
-  const visibleColumns = tableColumns.filter(
-    column => column.key !== 'operation' || manager
-  );
-
-  const columnCount = visibleColumns.length;
-
   const visible = matchingRows();
+  const visibleColumns = displayedColumns();
+  const columnCount = visibleColumns.length;
 
   const body = q('tbody');
 
@@ -1269,6 +1321,11 @@ function draw() {
     for (const column of visibleColumns) {
 
       const cell = tr.insertCell();
+      if (column.key === 'fw') cell.className = 'fw-column';
+      if (column.summary) {
+        cell.className = 'group-summary';
+        cell.title = column.hint;
+      }
 
       // 維護操作欄位
 
