@@ -1604,6 +1604,27 @@ function openRow(r) {
 
 q('#add').onclick = () => manager ? openRow() : requestPin(() => openRow());
 
+// Ignore drags that started inside the form and clicks in the dialog padding.
+for (const dialog of document.querySelectorAll('dialog')) {
+  const outside = event => {
+    const rect = dialog.getBoundingClientRect();
+    return event.target === dialog && (
+      event.clientX < rect.left || event.clientX >= rect.right ||
+      event.clientY < rect.top || event.clientY >= rect.bottom
+    );
+  };
+  let startedOutside = false;
+  dialog.addEventListener('pointerdown', event => {
+    startedOutside = outside(event);
+  });
+  dialog.addEventListener('click', event => {
+    if (startedOutside && outside(event) && !saving && !q('#pin-login').disabled) {
+      dialog.close();
+    }
+    startedOutside = false;
+  });
+}
+
 q('#cancel').onclick = () => {
 
   q('dialog').close();
