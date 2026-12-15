@@ -4,10 +4,10 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261207_1025",
-    "testStatus": "testing",
-    "consoleFails": 2,
+    "testStatus": "completed",
+    "consoleFails": 3,
     "pinFails": 0,
-    "linkFails": 0,
+    "linkFails": 1,
     "values": [
       "2026-12-14",
       "#236",
@@ -16,7 +16,7 @@
       "52",
       "200",
       "384",
-      "Console check fail",
+      "Console check fail + Link rate fail",
       "N"
     ],
     "ports": [
@@ -27,7 +27,7 @@
     ],
     "notes": "",
     "no": 19,
-    "updatedAt": "2026-12-15T03:42:38.044Z"
+    "updatedAt": "2026-12-15T08:14:09.446Z"
   },
   {
     "id": "a816b26c-6a64-4754-9e0b-45f10dd85228",
