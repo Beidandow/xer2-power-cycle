@@ -58,20 +58,24 @@ td.no-column{
   background:#f4f8f9;
 }
 
-/* 測試中的資料列：淡綠色，已完成使用原底色 */
-tr.testing-row > td {
+/* 測試中的資料列：淡綠色，已結束使用原底色 */
+tr[data-status="testing"] > td {
   background-color: #dcfce7;
 }
-tr.testing-row:hover > td {
+tr[data-status="testing"]:hover > td {
   background-color: #bbf7d0;
 }
-tr.testing-row > td:first-child {
+tr[data-status="testing"] > td:first-child {
   box-shadow:inset 5px 0 #22c55e;
 }
 #test-status[data-status="testing"] {
   background-color: #dcfce7;
 }
 .status-testing { color: #166534; font-weight: 600; }
+tr[data-status="paused"] > td, #test-status[data-status="paused"] { background-color: #fff3d6; }
+tr[data-status="paused"]:hover > td { background-color: #ffe6ad; }
+tr[data-status="paused"] > td:first-child { box-shadow: inset 5px 0 #d97706; }
+.status-paused { color: #92400e; font-weight: 600; }
 .status-completed { color: #357338; }
 
 
@@ -473,14 +477,16 @@ statusLabel.textContent = '測試狀態';
 const statusInput = el('select');
 statusInput.id = 'test-status';
 statusInput.required = true;
-statusInput.add(new Option('測試中', 'testing'));
-statusInput.add(new Option('已完成', 'completed'));
+const statusLabels = { testing: '測試中', paused: '暫停', completed: '已結束' };
+for (const [value, label] of Object.entries(statusLabels)) {
+  statusInput.add(new Option(label, value));
+}
 statusLabel.append(statusInput);
 q('#fields').append(statusLabel);
 
 function testStatus(row) {
   if (!row) return 'testing';
-  if (row.testStatus === 'testing' || row.testStatus === 'completed') {
+  if (Object.hasOwn(statusLabels, row.testStatus)) {
     return row.testStatus;
   }
   // 舊紀錄尚未設定狀態時，沿用舊判斷並辨識明確的 ING 備註。
@@ -501,7 +507,7 @@ statusInput.addEventListener('change', () => {
   validateCounts();
   // 編輯期間即時預覽該列底色，不在儲存前寫入資料。
   const tr = [...q('tbody').rows].find(row => row.dataset.recordId === editing);
-  if (tr) tr.classList.toggle('testing-row', statusInput.value === 'testing');
+  if (tr) tr.dataset.status = statusInput.value;
 });
 
 // ==========================================
@@ -682,7 +688,7 @@ const tableColumns = [
   {
     key: 'status',
     name: '測試狀態',
-    read: row => testStatus(row) === 'testing' ? '測試中' : '已完成'
+    read: row => statusLabels[testStatus(row)]
   },
 
   {
@@ -926,12 +932,14 @@ function updateFilterOptions() {
 
   optionsForRows = rows;
 
-  for (const {control, read, placeholder}
+  for (const {control, read, placeholder, name}
        of filterControls) {
 
     const selected = control.value;
 
-    const values = [...new Set(rows.map(read))]
+    const values = name === '測試狀態'
+      ? Object.values(statusLabels)
+      : [...new Set(rows.map(read))]
       .sort((a, b) =>
         a.localeCompare(b, 'zh-Hant', {numeric:true})
       );
@@ -1281,7 +1289,7 @@ function validateCounts() {
   inputs.trials.setCustomValidity(
 
     hasCounts &&
-    !(statusInput.value === 'testing' && inputs.trials.value === '') &&
+    !(statusInput.value !== 'completed' && inputs.trials.value === '') &&
     (!Number.isSafeInteger(total) || total <= 0)
 
       ? '請輸入大於 0 的整數 Run trials。'
@@ -1443,7 +1451,7 @@ function draw() {
 
     // 明確的測試狀態優先決定整列底色。
     tr.dataset.recordId = r.id;
-    tr.classList.toggle('testing-row', testStatus(r) === 'testing');
+    tr.dataset.status = testStatus(r);
 
     for (const column of visibleColumns) {
 
@@ -1484,8 +1492,7 @@ function draw() {
       }
 
       if (column.key === 'status') {
-        cell.className = testStatus(r) === 'testing'
-          ? 'status-testing' : 'status-completed';
+        cell.className = 'status-' + testStatus(r);
       }
 
       if (column.key === 'board' && manager) {
