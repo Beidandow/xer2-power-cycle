@@ -45,7 +45,7 @@
       "4GB",
       "52",
       "200",
-      "444",
+      "470",
       "Console check fail + Link rate fail",
       "N"
     ],
@@ -57,7 +57,7 @@
     ],
     "notes": "right site DUT1\n185th fail",
     "no": 20,
-    "updatedAt": "2026-12-16T04:54:56.262Z"
+    "updatedAt": "2026-12-16T06:06:18.758Z"
   },
   {
     "id": "0f17eaf3-6c94-4758-9764-815f9685f2af",
