@@ -25,9 +25,9 @@
       true,
       false
     ],
-    "notes": "1. left site DUT2\n2. 238、254、264、336、386、493th fail\n3. change to stop when fail mode",
+    "notes": "1. left site DUT2",
     "no": 21,
-    "updatedAt": "2026-12-16T08:32:21.421Z"
+    "updatedAt": "2026-12-16T08:32:44.473Z"
   },
   {
     "id": "7b9ce8e8-316d-4e5b-9bf7-ea23a694768b",
