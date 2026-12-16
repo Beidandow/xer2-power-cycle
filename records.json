@@ -5,7 +5,7 @@
     "stage": "EVT3",
     "fw": "261215_0624",
     "testStatus": "testing",
-    "consoleFails": 0,
+    "consoleFails": 5,
     "pinFails": 0,
     "linkFails": 0,
     "values": [
@@ -15,8 +15,8 @@
       "4GB",
       "52",
       "200",
-      "47",
-      "Pass",
+      "394",
+      "Console check fail",
       "N"
     ],
     "ports": [
@@ -27,7 +27,7 @@
     ],
     "notes": "left site DUT2",
     "no": 21,
-    "updatedAt": "2026-12-15T11:09:20.189Z"
+    "updatedAt": "2026-12-16T00:42:32.231Z"
   },
   {
     "id": "7b9ce8e8-316d-4e5b-9bf7-ea23a694768b",
