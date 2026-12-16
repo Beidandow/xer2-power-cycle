@@ -37,7 +37,7 @@
     "testStatus": "testing",
     "consoleFails": 1,
     "pinFails": 0,
-    "linkFails": 0,
+    "linkFails": 1,
     "values": [
       "2026-12-15",
       "#236",
@@ -45,8 +45,8 @@
       "4GB",
       "52",
       "200",
-      "378",
-      "Console check fail",
+      "444",
+      "Console check fail + Link rate fail",
       "N"
     ],
     "ports": [
@@ -57,7 +57,7 @@
     ],
     "notes": "right site DUT1\n185th fail",
     "no": 20,
-    "updatedAt": "2026-12-16T01:59:06.339Z"
+    "updatedAt": "2026-12-16T04:54:56.262Z"
   },
   {
     "id": "0f17eaf3-6c94-4758-9764-815f9685f2af",
