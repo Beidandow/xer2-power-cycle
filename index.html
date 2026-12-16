@@ -1131,7 +1131,7 @@ const pinCode = q('#pin-code');
 let onLogin;
 
 async function maintenance(action, payload) {
-  const response = await fetch('https://xer2-power-cycle.sku66102s.chatgpt.site/pin/' + action, {
+  const response = await fetch('https://xer2-power-cycle-api.sku66102s.workers.dev/pin/' + action, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(payload),
