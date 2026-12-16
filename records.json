@@ -20,14 +20,14 @@
       "N"
     ],
     "ports": [
-      false,
-      false,
       true,
-      false
+      true,
+      true,
+      true
     ],
     "notes": "",
     "no": 22,
-    "updatedAt": "2026-12-16T09:25:37.348Z"
+    "updatedAt": "2026-12-16T09:25:52.182Z"
   },
   {
     "id": "9a77ad33-33d3-4420-8cc1-a888b6eade4e",
