@@ -1,5 +1,35 @@
 [
   {
+    "id": "268690e2-1702-4a2e-8dba-02057daa20b4",
+    "station": 1,
+    "stage": "EVT2",
+    "fw": "",
+    "testStatus": "testing",
+    "consoleFails": 0,
+    "pinFails": 0,
+    "linkFails": 0,
+    "values": [
+      "2026-12-21",
+      "147",
+      "",
+      "",
+      "",
+      "",
+      "1",
+      "Pass",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "notes": "萬鴻eMMC 4GB",
+    "no": 23,
+    "updatedAt": "2026-12-21T08:11:56.757Z"
+  },
+  {
     "id": "eb0e6faa-6d03-4349-b7db-4faeb1c32c2c",
     "station": 1,
     "stage": "EVT2",
