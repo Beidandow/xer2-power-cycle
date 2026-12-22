@@ -42,6 +42,7 @@ th,td{
 th{background:#f4f7f7;color:#506570}
 td.empty{text-align:center;padding:54px;color:#5d7278}
 .port{color:#397334;font-weight:bold}
+.relay-y{color:#1d4ed8;font-weight:700}
 .fail{color:#a04421}
 .pass{color:#357338}
 
@@ -390,7 +391,7 @@ header{white-space:nowrap;padding-block:2px}
 
 <form>
 
-<h2 id="title"></h2>
+<h2 id="title" tabindex="-1" autofocus></h2>
 
 <div class="grid" id="fields"></div>
 
@@ -813,11 +814,6 @@ const tableColumns = [
   })),
 
   {
-    key: 'operation',
-    name: 'EDIT'
-  },
-
-  {
     key: 'notes',
     name: '備註',
     read: row => row.notes ?? ''
@@ -879,7 +875,6 @@ function displayedColumns() {
 
   const columns = [];
   for (const column of tableColumns) {
-    if (column.key === 'operation' && !manager) continue;
     if (!columnGroups.get(column.group)?.collapsed) {
       columns.push(column);
     } else if (columns.at(-1)?.summary !== column.group) {
@@ -896,7 +891,6 @@ function displayedColumns() {
   }
   return columns;
 }
-let operationHead;
 let allRecords = [];
 let rows = [];
 let editing = null;
@@ -927,21 +921,6 @@ for (const column of tableColumns) {
 
   if (column.key === 'notes') {
     head.className = 'notes-column';
-  }
-
-  // 維護操作不需要篩選器
-
-  if (column.key === 'operation') {
-
-    head.rowSpan = 2;
-    head.textContent = column.name;
-
-    operationHead = head;
-
-    q('#heads').append(head);
-
-    continue;
-
   }
 
   if (column.group) {
@@ -1483,8 +1462,6 @@ function detailButton(text) {
 function draw() {
   hideDetail();
 
-  operationHead.hidden = !manager;
-
   q('#manage').textContent = manager
     ? '退出維護模式'
     : '進入維護模式';
@@ -1534,22 +1511,6 @@ function draw() {
       if (column.summary) {
         cell.className = 'group-summary';
         cell.title = column.hint;
-      }
-
-      // 維護操作欄位
-
-      if (column.key === 'operation') {
-
-        const button = el('button');
-
-        button.type = 'button';
-        button.textContent = 'Edit';
-        button.onclick = () => openRow(r);
-
-        cell.append(button);
-
-        continue;
-
       }
 
       const value = column.read(r);
@@ -1606,6 +1567,10 @@ function draw() {
 
       if (column.key === 'rate') {
         cell.className = 'rate';
+      }
+
+      if (column.key === 'relay' && String(value ?? '').trim().toUpperCase() === 'Y') {
+        cell.classList.add('relay-y');
       }
 
       if (column.key === 'port' && value === '✓') {
@@ -1682,7 +1647,9 @@ function openRow(r) {
 
   validateCounts();
 
+  // Focus a non-input element to avoid opening mobile date pickers or keyboards.
   q('dialog').showModal();
+  q('#title').focus({ preventScroll: true });
 
 }
 
