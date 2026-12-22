@@ -503,22 +503,48 @@ const fields = [
   ['date', '測試日期', 'date'],
   ['board', '版號', 'text'],
   ['emmc', 'eMMC', 'text'],
-  ['uboot', 'U-Boot', 'number'],
-  ['linux', 'Kernel', 'number'],
+  ['uboot', 'U-Boot', 'version'],
+  ['linux', 'Kernel', 'version'],
   ['trials', 'Run trials', 'number'],
   ['relay', 'Relay Board', 'select']
 ];
 
 const inputs = {};
+const versionKeys = ['uboot', 'linux'];
+const customVersionValue = '__custom__';
+const customVersionInputs = {};
 
 for (const [key, name, type] of fields) {
 
   const label = el('label');
   label.textContent = name;
 
-  const input = el(type === 'select' ? 'select' : 'input');
+  const input = el(type === 'select' || type === 'version' ? 'select' : 'input');
 
-  if (type === 'select') {
+  if (type === 'version') {
+    input.id = key + '-version';
+    label.htmlFor = input.id;
+
+    const custom = el('input');
+    custom.type = 'number';
+    custom.min = 0.001;
+    custom.step = 'any';
+    custom.inputMode = 'decimal';
+    custom.placeholder = '輸入新版本';
+    custom.setAttribute('aria-label', name + ' 自訂版本');
+    custom.hidden = true;
+    custom.disabled = true;
+    customVersionInputs[key] = custom;
+
+    input.addEventListener('change', () => {
+      const useCustom = input.value === customVersionValue;
+      custom.hidden = !useCustom;
+      custom.disabled = !useCustom;
+      custom.required = useCustom;
+      if (useCustom) custom.focus();
+    });
+
+  } else if (type === 'select') {
 
     for (const value of ['', 'Y', 'N']) {
       input.add(new Option(value, value));
@@ -538,10 +564,32 @@ for (const [key, name, type] of fields) {
   input.required = key === 'date' || key === 'board';
 
   label.append(input);
+  if (type === 'version') label.append(customVersionInputs[key]);
   q('#fields').append(label);
 
   inputs[key] = input;
 
+}
+
+// Collect version dropdown options from all loaded records on every editor open.
+function populateVersionOptions(record) {
+  for (const key of versionKeys) {
+    const select = inputs[key];
+    const current = String(record?.values?.[slot[key]] ?? '').trim();
+    const versions = [...new Set([
+      ...allRecords.map(row => String(row.values?.[slot[key]] ?? '').trim()),
+      current
+    ].filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, {numeric:true}));
+    select.replaceChildren(new Option('未填', ''));
+    for (const value of versions) select.add(new Option(value, value));
+    select.add(new Option('其他（自訂）', customVersionValue));
+    select.value = current;
+    const custom = customVersionInputs[key];
+    custom.value = '';
+    custom.hidden = true;
+    custom.disabled = true;
+    custom.required = false;
+  }
 }
 
 // ==========================================
@@ -1214,6 +1262,41 @@ const failInputs = [
   linkInput
 ];
 
+// Wait for a short pause before advancing so multi-digit counts can be entered.
+const failAdvanceDelay = 900;
+let failAdvanceTimer;
+function cancelFailAdvance() {
+  clearTimeout(failAdvanceTimer);
+}
+function advanceFailInput(input, next) {
+  cancelFailAdvance();
+  if (!q('dialog').open || saving || document.activeElement !== input ||
+      input.value === '' || !input.validity.valid || !validCount(input.valueAsNumber)) return;
+  if (next) {
+    next.focus();
+    // Best-effort selection makes replacing existing counts easier.
+    try { next.select(); } catch {}
+  } else {
+    input.blur();
+  }
+}
+failInputs.forEach((input, index) => {
+  const next = failInputs[index + 1];
+  input.setAttribute('enterkeyhint', next ? 'next' : 'done');
+  input.addEventListener('blur', cancelFailAdvance);
+  input.addEventListener('input', () => {
+    cancelFailAdvance();
+    if (next && input.value !== '' && validCount(input.valueAsNumber)) {
+      failAdvanceTimer = setTimeout(() => advanceFailInput(input, next), failAdvanceDelay);
+    }
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    advanceFailInput(input, next);
+  });
+});
+
 function validCount(n) {
 
   return Number.isSafeInteger(n) && n >= 0;
@@ -1608,9 +1691,11 @@ function openRow(r) {
   q('#delete').hidden = !r;
   q('#delete').disabled = false;
 
+  populateVersionOptions(r);
+
   for (const [key, input] of Object.entries(inputs)) {
 
-    input.value = r?.values[slot[key]] ?? '';
+    if (!versionKeys.includes(key)) input.value = r?.values[slot[key]] ?? '';
 
   }
 
@@ -1684,6 +1769,7 @@ q('#cancel').onclick = () => {
 
 q('dialog').addEventListener('close', () => {
 
+  cancelFailAdvance();
   draw(); // 取消時還原未儲存的底色預覽
 
 });
@@ -1942,7 +2028,9 @@ q('form').onsubmit = async e => {
 
   for (const [key, input] of Object.entries(inputs)) {
 
-    values[slot[key]] = input.value.trim();
+    values[slot[key]] = (versionKeys.includes(key) && input.value === customVersionValue
+      ? customVersionInputs[key].value
+      : input.value).trim();
 
   }
 
