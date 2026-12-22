@@ -513,83 +513,105 @@ const inputs = {};
 const versionKeys = ['uboot', 'linux'];
 const customVersionValue = '__custom__';
 const customVersionInputs = {};
+const versionPairSelect = el('select');
+versionPairSelect.id = 'version-pair';
 
 for (const [key, name, type] of fields) {
 
-  const label = el('label');
-  label.textContent = name;
+  // Use one editor control for the pair; keep both table/data columns unchanged.
+  if (key === 'linux') continue;
 
-  const input = el(type === 'select' || type === 'version' ? 'select' : 'input');
+  const label = el('label');
+  label.textContent = type === 'version' ? 'U-Boot / Kernel' : name;
 
   if (type === 'version') {
-    input.id = key + '-version';
-    label.htmlFor = input.id;
+    label.htmlFor = versionPairSelect.id;
+    label.append(versionPairSelect);
 
-    const custom = el('input');
-    custom.type = 'number';
-    custom.min = 0.001;
-    custom.step = 'any';
-    custom.inputMode = 'decimal';
-    custom.placeholder = '輸入新版本';
-    custom.setAttribute('aria-label', name + ' 自訂版本');
-    custom.hidden = true;
-    custom.disabled = true;
-    customVersionInputs[key] = custom;
+    for (const [versionKey, versionName] of [['uboot','U-Boot'], ['linux','Kernel']]) {
+      const custom = el('input');
+      custom.type = 'number';
+      custom.min = 0.001;
+      custom.step = 'any';
+      custom.inputMode = 'decimal';
+      custom.placeholder = versionName;
+      custom.setAttribute('aria-label', versionName + ' 自訂版本');
+      custom.hidden = true;
+      custom.disabled = true;
+      customVersionInputs[versionKey] = custom;
+      label.append(custom);
+    }
+    q('#fields').append(label);
+    continue;
+  }
 
-    input.addEventListener('change', () => {
-      const useCustom = input.value === customVersionValue;
-      custom.hidden = !useCustom;
-      custom.disabled = !useCustom;
-      custom.required = useCustom;
-      if (useCustom) custom.focus();
-    });
+  const input = el(type === 'select' ? 'select' : 'input');
 
-  } else if (type === 'select') {
-
+  if (type === 'select') {
     for (const value of ['', 'Y', 'N']) {
       input.add(new Option(value, value));
     }
-
   } else {
-
     input.type = type;
-
     if (type === 'number') {
       input.min = key === 'trials' ? 0 : 0.001;
       input.step = key === 'trials' ? 1 : 'any';
     }
-
   }
 
   input.required = key === 'date' || key === 'board';
-
   label.append(input);
-  if (type === 'version') label.append(customVersionInputs[key]);
   q('#fields').append(label);
-
   inputs[key] = input;
-
 }
 
-// Collect version dropdown options from all loaded records on every editor open.
-function populateVersionOptions(record) {
-  for (const key of versionKeys) {
-    const select = inputs[key];
-    const current = String(record?.values?.[slot[key]] ?? '').trim();
-    const versions = [...new Set([
-      ...allRecords.map(row => String(row.values?.[slot[key]] ?? '').trim()),
-      current
-    ].filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, {numeric:true}));
-    select.replaceChildren(new Option('未填', ''));
-    for (const value of versions) select.add(new Option(value, value));
-    select.add(new Option('其他（自訂）', customVersionValue));
-    select.value = current;
-    const custom = customVersionInputs[key];
-    custom.value = '';
-    custom.hidden = true;
-    custom.disabled = true;
-    custom.required = false;
+versionPairSelect.addEventListener('change', () => {
+  const useCustom = versionPairSelect.value === customVersionValue;
+  for (const input of Object.values(customVersionInputs)) {
+    input.hidden = !useCustom;
+    input.disabled = !useCustom;
   }
+  if (useCustom) customVersionInputs.uboot.focus();
+});
+
+// Read actual historical pairs (not a cross product of independent versions).
+function versionPair(row) {
+  return versionKeys.map(key => String(row?.values?.[slot[key]] ?? '').trim());
+}
+
+function pairValue(pair) {
+  return pair.some(Boolean) ? JSON.stringify(pair) : '';
+}
+
+function populateVersionOptions(record) {
+  const current = versionPair(record);
+  const choices = new Map();
+  for (const row of [...allRecords, record]) {
+    const pair = versionPair(row);
+    if (pair.some(Boolean)) choices.set(pairValue(pair), pair);
+  }
+  versionPairSelect.replaceChildren(new Option('未填', ''));
+  const sorted = [...choices].sort((a,b) =>
+    a[1][0].localeCompare(b[1][0], undefined, {numeric:true}) ||
+    a[1][1].localeCompare(b[1][1], undefined, {numeric:true})
+  );
+  for (const [value, pair] of sorted) {
+    versionPairSelect.add(new Option(pair.map(v => v || '—').join('/'), value));
+  }
+  versionPairSelect.add(new Option('其他（自訂）', customVersionValue));
+  versionPairSelect.value = pairValue(current);
+  for (const input of Object.values(customVersionInputs)) {
+    input.value = '';
+    input.hidden = true;
+    input.disabled = true;
+  }
+}
+
+function selectedVersionPair() {
+  if (versionPairSelect.value === customVersionValue) {
+    return versionKeys.map(key => customVersionInputs[key].value.trim());
+  }
+  return versionPairSelect.value ? JSON.parse(versionPairSelect.value) : ['', ''];
 }
 
 // ==========================================
@@ -1695,7 +1717,7 @@ function openRow(r) {
 
   for (const [key, input] of Object.entries(inputs)) {
 
-    if (!versionKeys.includes(key)) input.value = r?.values[slot[key]] ?? '';
+    input.value = r?.values[slot[key]] ?? '';
 
   }
 
@@ -2028,11 +2050,12 @@ q('form').onsubmit = async e => {
 
   for (const [key, input] of Object.entries(inputs)) {
 
-    values[slot[key]] = (versionKeys.includes(key) && input.value === customVersionValue
-      ? customVersionInputs[key].value
-      : input.value).trim();
+    values[slot[key]] = input.value.trim();
 
   }
+
+  const pair = selectedVersionPair();
+  versionKeys.forEach((key, i) => { values[slot[key]] = pair[i]; });
 
   values[slot.result] = result;
 
