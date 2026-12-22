@@ -64,7 +64,7 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261216_0641",
-    "testStatus": "testing",
+    "testStatus": "completed",
     "consoleFails": 0,
     "pinFails": 0,
     "linkFails": 2,
@@ -87,7 +87,7 @@
     ],
     "notes": "有更換TVS\n276th,1047th-> 2.5G link fail at 5G",
     "no": 22,
-    "updatedAt": "2026-12-22T01:33:27.226Z"
+    "updatedAt": "2026-12-22T02:55:10.358Z"
   },
   {
     "id": "9a77ad33-33d3-4420-8cc1-a888b6eade4e",
