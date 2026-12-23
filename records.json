@@ -34,7 +34,7 @@
     "station": 1,
     "stage": "EVT2",
     "fw": "261212_1321",
-    "testStatus": "testing",
+    "testStatus": "completed",
     "consoleFails": 0,
     "pinFails": 0,
     "linkFails": 0,
@@ -57,7 +57,7 @@
     ],
     "notes": "旺宏 eMMC 4GB\nleft site _ DUT2",
     "no": 23,
-    "updatedAt": "2026-12-23T06:43:55.825Z"
+    "updatedAt": "2026-12-23T08:21:22.345Z"
   },
   {
     "id": "eb0e6faa-6d03-4349-b7db-4faeb1c32c2c",
