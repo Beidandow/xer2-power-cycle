@@ -34,7 +34,7 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261216_0641",
-    "testStatus": "testing",
+    "testStatus": "completed",
     "consoleFails": 0,
     "pinFails": 0,
     "linkFails": 0,
@@ -57,7 +57,7 @@
     ],
     "notes": "有更換TVS,更新網卡驅動ASUS 2020ver.->2022ver.",
     "no": 24,
-    "updatedAt": "2026-12-24T09:20:41.900Z"
+    "updatedAt": "2026-12-24T09:21:07.814Z"
   },
   {
     "id": "268690e2-1702-4a2e-8dba-02057daa20b4",
