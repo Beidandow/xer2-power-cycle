@@ -13,8 +13,8 @@
       "#",
       "",
       "4GB",
-      "",
-      "",
+      "52",
+      "200",
       "1",
       "Pass",
       "Y"
@@ -25,9 +25,9 @@
       true,
       true
     ],
-    "notes": "",
+    "notes": "Boradcom patch _ improve timing",
     "no": 25,
-    "updatedAt": "2026-12-24T08:02:05.007Z"
+    "updatedAt": "2026-12-24T08:03:31.147Z"
   },
   {
     "id": "b0ca6a5b-1fb9-4603-8da9-503a35af795e",
