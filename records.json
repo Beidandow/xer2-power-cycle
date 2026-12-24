@@ -4,13 +4,13 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261224_0220",
-    "testStatus": "paused",
+    "testStatus": "testing",
     "consoleFails": 0,
     "pinFails": 0,
     "linkFails": 0,
     "values": [
       "2026-12-24",
-      "#",
+      "# Liv",
       "",
       "4GB",
       "52",
@@ -27,7 +27,7 @@
     ],
     "notes": "Boradcom patch _ improve timing",
     "no": 25,
-    "updatedAt": "2026-12-24T08:03:31.147Z"
+    "updatedAt": "2026-12-24T09:20:56.925Z"
   },
   {
     "id": "b0ca6a5b-1fb9-4603-8da9-503a35af795e",
