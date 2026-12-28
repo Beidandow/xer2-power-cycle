@@ -5,9 +5,9 @@
     "stage": "EVT3",
     "fw": "261228_0629",
     "testStatus": "testing",
-    "consoleFails": 0,
+    "consoleFails": 2,
     "pinFails": 0,
-    "linkFails": 0,
+    "linkFails": 2,
     "values": [
       "2026-12-28",
       "#301",
@@ -15,8 +15,8 @@
       "4GB",
       "52",
       "100",
-      "1",
-      "Pass",
+      "10",
+      "Console check fail + Link rate fail",
       "Y"
     ],
     "ports": [
@@ -27,7 +27,8 @@
     ],
     "notes": "Boradcom Kernel 100M\nSN : 4D10",
     "no": 26,
-    "updatedAt": "2026-12-28T07:07:44.522Z"
+    "updatedAt": "2026-12-28T08:35:11.457Z",
+    "bootFails": 2
   },
   {
     "id": "6873d939-1d01-4536-a0c3-7f29ae13e86b",
