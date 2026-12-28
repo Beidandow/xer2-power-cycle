@@ -7,7 +7,7 @@
     "testStatus": "testing",
     "consoleFails": 156,
     "pinFails": 6,
-    "linkFails": 353,
+    "linkFails": 136,
     "values": [
       "2026-12-24",
       "#301",
@@ -27,7 +27,7 @@
     ],
     "notes": "Boradcom patch _ improve timing\nSN : 4D10\n\nfirst 3 fail : 66,94,99th",
     "no": 25,
-    "updatedAt": "2026-12-28T00:50:00.952Z"
+    "updatedAt": "2026-12-28T01:03:18.303Z"
   },
   {
     "id": "b0ca6a5b-1fb9-4603-8da9-503a35af795e",
