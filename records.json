@@ -35,7 +35,7 @@
     "stage": "EVT3",
     "fw": "261224_0220",
     "testStatus": "paused",
-    "consoleFails": 156,
+    "consoleFails": 161,
     "pinFails": 6,
     "linkFails": 136,
     "values": [
@@ -45,7 +45,7 @@
       "4GB",
       "52",
       "200",
-      "1441",
+      "1523",
       "Console check fail + Pin fail + Link rate fail",
       "Y"
     ],
@@ -57,7 +57,7 @@
     ],
     "notes": "Boradcom patch _ improve timing\nSN : 4D10\n\nfirst 3 fail : 66,94,99th",
     "no": 25,
-    "updatedAt": "2026-12-28T05:35:52.816Z"
+    "updatedAt": "2026-12-28T05:44:39.942Z"
   },
   {
     "id": "b0ca6a5b-1fb9-4603-8da9-503a35af795e",
