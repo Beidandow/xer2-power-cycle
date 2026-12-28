@@ -125,7 +125,7 @@ small{display:block;margin-top:14px;color:#516872}
 
 #feedback:empty{display:none}
 
-/* Test result 三項 Fail */
+/* Test result：各項異常及實際開機失敗次數 */
 .failure-counts{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -140,6 +140,8 @@ small{display:block;margin-top:14px;color:#516872}
 }
 
 .failure-counts label{display:grid;gap:4px}
+.failure-counts .boot-failure-field{grid-column:1/-1}
+.failure-counts .count-help{margin:2px 0 0;font-size:13px;line-height:1.5;font-weight:normal}
 .failure-counts output{grid-column:1/-1}
 .result-group .group-toggle{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
@@ -395,7 +397,7 @@ header{white-space:nowrap;padding-block:2px}
 
 <div class="grid" id="fields"></div>
 
-<!-- Test result 三項 Fail -->
+<!-- Test result：各項異常及實際開機失敗次數 -->
 
 <fieldset class="failure-counts">
 
@@ -418,6 +420,14 @@ Link rate fail（次）
 <input id="link-count" type="number"
 min="0" step="1" inputmode="numeric" placeholder="未填">
 </label>
+
+<label class="boot-failure-field">
+開機失敗次數（次）
+<input id="boot-count" type="number"
+min="0" step="1" inputmode="numeric" placeholder="輸入實際失敗次數"
+aria-describedby="boot-count-help">
+</label>
+<small id="boot-count-help" class="boot-failure-field count-help">請填入去重後的實際次數；同一次開機有多項異常，只計 1 次。無失敗請填 0，尚未確認可留空。</small>
 
 <output id="rate-preview" aria-live="polite"></output>
 
@@ -866,10 +876,16 @@ const tableColumns = [
   fieldColumn(fields[5]),
 
   {
+    key: 'bootFails',
+    name: '開機失敗次數',
+    read: row => bootFailureCount(row)
+  },
+
+  {
     key: 'rate',
     name: 'Fail rate',
     read: row => failRate(
-      failureCounts(row),
+      bootFailureCount(row),
       row.values[slot.trials]
     )
   },
@@ -1004,7 +1020,7 @@ for (const column of tableColumns) {
 
   const label = el('label');
   label.className = 'header-filter';
-  if (column.key === 'trials' || column.key === 'rate') label.classList.add('metric-header');
+  if (['trials', 'bootFails', 'rate'].includes(column.key)) label.classList.add('metric-header');
   if (column.key === 'port') label.classList.add('port-header');
   if (column.name === 'Relay Board') label.classList.add('relay-header');
 
@@ -1271,18 +1287,20 @@ q('#share').onclick = () => {
 };
 
 // ==========================================
-// Fail Rate 計算：三項取最大值
+// Fail Rate 計算：實際開機失敗次數 / Run trials
 // ==========================================
 
 const consoleInput = q('#console-count');
 const pinInput = q('#pin-count');
 const linkInput = q('#link-count');
+const bootInput = q('#boot-count');
 
 const failInputs = [
   consoleInput,
   pinInput,
   linkInput
 ];
+const countInputs = [...failInputs, bootInput];
 
 // Wait for a short pause before advancing so multi-digit counts can be entered.
 const failAdvanceDelay = 900;
@@ -1302,8 +1320,8 @@ function advanceFailInput(input, next) {
     input.blur();
   }
 }
-failInputs.forEach((input, index) => {
-  const next = failInputs[index + 1];
+countInputs.forEach((input, index) => {
+  const next = countInputs[index + 1];
   input.setAttribute('enterkeyhint', next ? 'next' : 'done');
   input.addEventListener('blur', cancelFailAdvance);
   input.addEventListener('input', () => {
@@ -1354,19 +1372,26 @@ function failureCounts(row) {
 
 }
 
-// Fail rate = Max(Console, Pin, Link) / Run trials
+// Never infer a unique boot count from overlapping diagnostic counters.
+function bootFailureCount(row) {
+  return validCount(row?.bootFails) ? row.bootFails : null;
+}
 
-function failRate(counts, trials) {
+function formBootFailures() {
+  return bootInput.value === '' ? null : bootInput.valueAsNumber;
+}
+
+// Fail rate = actual failed boots / Run trials
+
+function failRate(bootFails, trials) {
 
   const total = Number(trials);
 
   if (
-    !counts ||
-    counts.length !== 3 ||
-    !counts.every(validCount) ||
+    !validCount(bootFails) ||
     !Number.isSafeInteger(total) ||
     total <= 0 ||
-    Math.max(...counts) > total
+    bootFails > total
   ) {
 
     return '—';
@@ -1374,7 +1399,7 @@ function failRate(counts, trials) {
   }
 
   const percent =
-    Math.max(...counts) / total * 100;
+    bootFails / total * 100;
 
   return percent > 0 && percent < 0.01
     ? '<0.01%'
@@ -1382,7 +1407,7 @@ function failRate(counts, trials) {
 
 }
 
-function countedResult(counts) {
+function countedResult(counts, bootFails) {
 
   const labels = [
     'Console check fail',
@@ -1391,12 +1416,13 @@ function countedResult(counts) {
   ];
 
   const failed = labels.filter(
-    (_, i) => counts[i] > 0
+    (_, i) => counts?.[i] > 0
   );
 
   return failed.length
     ? failed.join(' + ')
-    : (counts.every(validCount) ? 'Pass' : '進行中');
+    : bootFails > 0 ? '開機失敗'
+    : bootFails === 0 || counts?.every(validCount) ? 'Pass' : '進行中';
 
 }
 
@@ -1417,11 +1443,11 @@ function validateCounts() {
   const rawTrials = inputs.trials.value.trim();
   const total = rawTrials === '' ? NaN : Number(rawTrials);
 
-  const hasCounts = failInputs.some(
+  const hasCounts = countInputs.some(
     input => input.value !== ''
   );
 
-  for (const input of failInputs) {
+  for (const input of countInputs) {
 
     let message = '';
 
@@ -1433,11 +1459,11 @@ function validateCounts() {
       message = '請輸入非負整數。';
 
     } else if (
-      input.value !== '' &&
+      input === bootInput && input.value !== '' &&
       input.valueAsNumber > total
     ) {
 
-      message = '失敗次數不可大於 Run trials。';
+      message = '開機失敗次數不可大於 Run trials。';
 
     }
 
@@ -1459,28 +1485,28 @@ function validateCounts() {
 
   const valid = [
     inputs.trials,
-    ...failInputs
+    ...countInputs
   ].every(input => input.validity.valid);
 
-  const counts = formCounts();
+  const bootFails = formBootFailures();
 
   const rate = valid
-    ? failRate(counts, total)
+    ? failRate(bootFails, total)
     : '—';
 
   q('#rate-preview').textContent =
 
     'Fail rate　' + rate +
 
-    (counts && !counts.every(validCount)
-      ? '（三項皆須填寫，無失敗請填 0）'
-      : '');
+    (bootFails === null
+      ? '（請填入開機失敗次數）'
+      : '（開機失敗次數 ÷ Run trials）');
 
 }
 
 for (const input of [
   inputs.trials,
-  ...failInputs
+  ...countInputs
 ]) {
 
   input.addEventListener('input', validateCounts);
@@ -1674,6 +1700,10 @@ function draw() {
         cell.className = 'rate';
       }
 
+      if (column.key === 'bootFails' && value != null) {
+        cell.className = value > 0 ? 'fail' : 'pass';
+      }
+
       if (column.key === 'relay' && String(value ?? '').trim().toUpperCase() === 'Y') {
         cell.classList.add('relay-y');
       }
@@ -1751,6 +1781,7 @@ function openRow(r) {
   consoleInput.value = counts?.[0] ?? '';
   pinInput.value = counts?.[1] ?? '';
   linkInput.value = counts?.[2] ?? '';
+  bootInput.value = bootFailureCount(r) ?? '';
 
   validateCounts();
 
@@ -2020,6 +2051,7 @@ q('form').onsubmit = async e => {
   if (saving || !q('form').reportValidity()) return;
 
   const counts = formCounts();
+  const bootFails = formBootFailures();
 
   const previous = rows.find(
     r => r.id === editing
@@ -2034,9 +2066,9 @@ q('form').onsubmit = async e => {
 
   }
 
-  const result = counts
+  const result = counts || bootFails !== null
 
-    ? countedResult(counts)
+    ? countedResult(counts, bootFails)
 
     : previous && !failureCounts(previous)
 
@@ -2080,6 +2112,8 @@ q('form').onsubmit = async e => {
     pinFails: counts?.[1] ?? null,
 
     linkFails: counts?.[2] ?? null,
+
+    bootFails,
 
     values,
 
