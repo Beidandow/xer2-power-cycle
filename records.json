@@ -3,7 +3,7 @@
     "id": "3e85b659-3a1c-4ad1-b0e9-4d852f414b99",
     "station": 1,
     "stage": "EVT3",
-    "fw": "261214_0908",
+    "fw": "261228_0629",
     "testStatus": "testing",
     "consoleFails": 0,
     "pinFails": 0,
@@ -27,7 +27,7 @@
     ],
     "notes": "",
     "no": 26,
-    "updatedAt": "2026-12-28T07:06:13.666Z"
+    "updatedAt": "2026-12-28T07:07:19.839Z"
   },
   {
     "id": "6873d939-1d01-4536-a0c3-7f29ae13e86b",
