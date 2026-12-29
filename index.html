@@ -159,7 +159,6 @@ small{display:block;margin-top:14px;color:#516872}
 .group-toggle.filtered{text-decoration:underline;text-underline-offset:3px}
 .group-summary{font-variant-numeric:tabular-nums;color:#355b67}
 .rate{font-variant-numeric:tabular-nums}
-.rate-help{margin:10px 0 0;color:#516872;font-size:12px;line-height:1.6}
 .filter-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 18px 14px}
 .filter-bar input{max-width:100%}
 .filter-bar output{color:#506570}
@@ -387,8 +386,6 @@ header{white-space:nowrap;padding-block:2px}
 
 </article>
 
-<p id="rate-help" class="rate-help" hidden>＊ 舊制估算：三項 Fail 最大值 ÷ Run trials，未依實際開機去重。填入「開機失敗次數」後，改用實際失敗率。</p>
-
 <small>
 瀏覽免登入。新增、編輯或刪除紀錄請輸入四位數維護 PIN。
 </small>
@@ -445,7 +442,7 @@ min="0" step="1" inputmode="numeric" placeholder="未填">
 min="0" step="1" inputmode="numeric" placeholder="輸入實際失敗次數"
 aria-describedby="boot-count-help">
 </label>
-<small id="boot-count-help" class="boot-failure-field count-help">請填入去重後的實際次數；同一次開機有多項異常，只計 1 次。無失敗請填 0，尚未確認可留空；留空時 Fail rate 暫沿用舊制估算。</small>
+<small id="boot-count-help" class="boot-failure-field count-help">請填入去重後的實際次數；同一次開機有多項異常，只計 1 次。無失敗請填 0，尚未確認可留空。</small>
 
 <output id="rate-preview" aria-live="polite"></output>
 
@@ -1401,7 +1398,7 @@ function formBootFailures() {
   return bootInput.value === '' ? null : bootInput.valueAsNumber;
 }
 
-// Prefer actual failed boots; retain explicitly marked legacy rates when absent.
+// Prefer actual failed boots; fall back to diagnostic counts when absent.
 
 function failRate(bootFails, trials, counts) {
 
@@ -1428,7 +1425,7 @@ function failRate(bootFails, trials, counts) {
     ? '<0.01%'
     : percent.toFixed(2) + '%';
 
-  return rate + (useLegacy ? '＊' : '');
+  return rate;
 
 }
 
@@ -1523,11 +1520,7 @@ function validateCounts() {
 
     'Fail rate　' + rate +
 
-    (rate.endsWith('＊')
-      ? '（舊制估算：三項 Fail 最大值 ÷ Run trials）'
-      : bootFails === null
-      ? '（請填入開機失敗次數，或填齊三項 Fail 以顯示舊制估算）'
-      : '（開機失敗次數 ÷ Run trials）');
+    (rate === '—' ? '（請填入有效的 Run trials 與失敗次數）' : '');
 
 }
 
@@ -1627,8 +1620,6 @@ function draw() {
   const visible = matchingRows();
   const visibleColumns = displayedColumns();
   const columnCount = visibleColumns.length;
-  const rateColumn = tableColumns.find(column => column.key === 'rate');
-  q('#rate-help').hidden = !visible.some(row => rateColumn.read(row).endsWith('＊'));
 
   const body = q('tbody');
 
@@ -1727,12 +1718,6 @@ function draw() {
 
       if (column.key === 'rate') {
         cell.className = 'rate';
-        if (value.endsWith('＊')) {
-          cell.title = '舊制估算：三項 Fail 最大值 ÷ Run trials，尚未填入實際開機失敗次數。';
-          cell.setAttribute('aria-describedby', 'rate-help');
-        } else if (value !== '—') {
-          cell.title = '實際開機失敗次數 ÷ Run trials';
-        }
       }
 
       if (column.key === 'bootFails' && value != null) {
