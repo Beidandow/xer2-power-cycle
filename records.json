@@ -34,7 +34,7 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261229_0604",
-    "testStatus": "testing",
+    "testStatus": "paused",
     "consoleFails": 0,
     "pinFails": 0,
     "linkFails": 0,
@@ -59,7 +59,7 @@
     "notes": "",
     "id": "4f7774e5-138c-4c74-93f7-4362c761cd74",
     "no": 28,
-    "updatedAt": "2026-12-29T09:27:46.137Z"
+    "updatedAt": "2026-12-29T10:33:10.110Z"
   },
   {
     "id": "ac4bc546-4218-40bc-809a-429b2355031a",
