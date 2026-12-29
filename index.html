@@ -113,6 +113,11 @@ footer{padding:18px 0 0;justify-content:flex-end}
 small{display:block;margin-top:14px;color:#516872}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .notes-label{display:grid;gap:6px;margin-top:16px}
+.copy-panel{margin-top:16px;padding:12px;border:1px solid #cbd8da;border-radius:8px;background:#f4f8f5}
+.copy-panel label{display:block;margin-bottom:6px;font-weight:600}
+.copy-actions{display:flex;flex-wrap:wrap;gap:8px}
+.copy-actions select{flex:1 1 240px;width:100%}
+.copy-panel small{line-height:1.5}
 
 .notes-label textarea{
   font:inherit;
@@ -394,6 +399,16 @@ header{white-space:nowrap;padding-block:2px}
 <form>
 
 <h2 id="title" tabindex="-1" autofocus></h2>
+
+<div id="copy-panel" class="copy-panel" hidden>
+  <label for="copy-source">沿用測試紀錄</label>
+  <div class="copy-actions">
+    <select id="copy-source" aria-describedby="copy-help"></select>
+    <button id="apply-copy" type="button">套用全部資料</button>
+  </div>
+  <small id="copy-help">預設沿用最新測試；可選其他紀錄或空白測試，再按「套用全部資料」。</small>
+  <small id="copy-status" role="status" aria-live="polite"></small>
+</div>
 
 <div class="grid" id="fields"></div>
 
@@ -980,6 +995,7 @@ function displayedColumns() {
 let allRecords = [];
 let rows = [];
 let editing = null;
+let copiedRecord = null;
 
 function refreshStationRows() {
 
@@ -1722,26 +1738,13 @@ function draw() {
 // 新增及編輯測試
 // ==========================================
 
-function openRow(r) {
-
-  if (saving) return;
-
-  editing = r?.id ?? null;
-
-  draftId = editing ?? crypto.randomUUID();
-
+function fillTestForm(r) {
+  cancelFailAdvance();
   q('form').reset();
   statusInput.value = testStatus(r);
   updateStatusInput();
 
   q('#save-status').textContent = '';
-
-  q('#title').textContent = r
-    ? 'No. ' + formatNo(r.no) + ' · 編輯測試'
-    : '新增測試';
-
-  q('#delete').hidden = !r;
-  q('#delete').disabled = false;
 
   populateVersionOptions(r);
 
@@ -1785,6 +1788,54 @@ function openRow(r) {
 
   validateCounts();
 
+}
+
+function applyCopySource(source) {
+  // Copy test data only. Saving assigns a fresh UUID, sequence and edit time.
+  copiedRecord = source ? structuredClone(source) : null;
+  if (copiedRecord) {
+    for (const key of ['id', 'no', 'noHighWater', 'updatedAt']) {
+      delete copiedRecord[key];
+    }
+  }
+  fillTestForm(copiedRecord);
+  q('#copy-source').value = source?.id ?? '';
+  q('#copy-status').textContent = source
+    ? '已沿用 No. ' + formatNo(source.no) + ' 的全部測試資料（含日期、狀態及失敗次數）。可直接修改，儲存後另建新紀錄。'
+    : '目前使用空白表單，測試日期預設為今天。';
+}
+
+function openRow(r) {
+
+  if (saving) return;
+
+  editing = r?.id ?? null;
+  draftId = editing ?? crypto.randomUUID();
+  copiedRecord = null;
+
+  q('#title').textContent = r
+    ? 'No. ' + formatNo(r.no) + ' · 編輯測試'
+    : '新增測試';
+  q('#delete').hidden = !r;
+  q('#delete').disabled = false;
+  q('#copy-panel').hidden = !!r;
+
+  if (r) {
+    fillTestForm(r);
+  } else {
+    // Match the dashboard's date / No. order, independent of active filters.
+    const sources = [...rows].sort((a, b) => Number(b.no) - Number(a.no));
+    const select = q('#copy-source');
+    select.replaceChildren(new Option('空白測試（不沿用）', ''));
+    for (const source of sources) {
+      const identity = boardInfo(source);
+      const label = ['No. ' + formatNo(source.no), source.values[slot.date],
+        identity.stage, identity.board].filter(Boolean).join(' · ');
+      select.add(new Option(label, source.id));
+    }
+    applyCopySource(sources[0]);
+  }
+
   // Focus a non-input element to avoid opening mobile date pickers or keyboards.
   q('dialog').showModal();
   q('#title').focus({ preventScroll: true });
@@ -1792,6 +1843,12 @@ function openRow(r) {
 }
 
 q('#add').onclick = () => manager ? openRow() : requestPin(() => openRow());
+
+q('#apply-copy').onclick = () => {
+  if (saving || editing) return;
+  const source = rows.find(row => row.id === q('#copy-source').value);
+  applyCopySource(source);
+};
 
 // Ignore drags that started inside the form and clicks in the dialog padding.
 for (const dialog of document.querySelectorAll('dialog')) {
@@ -1823,6 +1880,7 @@ q('#cancel').onclick = () => {
 q('dialog').addEventListener('close', () => {
 
   cancelFailAdvance();
+  copiedRecord = null;
   draw(); // 取消時還原未儲存的底色預覽
 
 });
@@ -2066,18 +2124,20 @@ q('form').onsubmit = async e => {
 
   }
 
+  const template = previous ?? copiedRecord;
+
   const result = counts || bootFails !== null
 
     ? countedResult(counts, bootFails)
 
-    : previous && !failureCounts(previous)
+    : template && !failureCounts(template)
 
-      ? previous.values[slot.result]
+      ? template.values[slot.result]
 
       : '進行中';
 
-  const values = previous
-    ? [...previous.values]
+  const values = template
+    ? [...template.values]
     : Array(9).fill('');
 
   for (const [key, input] of Object.entries(inputs)) {
@@ -2093,7 +2153,7 @@ q('form').onsubmit = async e => {
 
   const row = {
 
-    ...previous,
+    ...template,
 
     id: draftId,
 
@@ -2304,7 +2364,7 @@ function setBusy(state) {
 
   saving = state;
 
-  for (const id of ['#save', '#cancel', '#delete']) {
+  for (const id of ['#save', '#cancel', '#delete', '#apply-copy', '#copy-source']) {
 
     q(id).disabled = state;
 
