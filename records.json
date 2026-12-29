@@ -14,6 +14,37 @@
       "4GB",
       "52",
       "52",
+      "1",
+      "Pass",
+      "Y"
+    ],
+    "ports": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "notes": "",
+    "bootFails": 0,
+    "id": "ca227675-c4e7-4711-9dff-22ae7715434c",
+    "no": 30,
+    "updatedAt": "2026-12-29T10:38:40.330Z"
+  },
+  {
+    "station": 1,
+    "stage": "EVT3",
+    "fw": "261229_0604",
+    "testStatus": "testing",
+    "consoleFails": 0,
+    "pinFails": 0,
+    "linkFails": 0,
+    "values": [
+      "2026-12-29",
+      "#301",
+      "",
+      "4GB",
+      "52",
+      "52",
       "17",
       "Pass",
       "Y"
