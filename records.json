@@ -35,7 +35,7 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261228_0629",
-    "testStatus": "testing",
+    "testStatus": "completed",
     "consoleFails": 2,
     "pinFails": 0,
     "linkFails": 2,
@@ -58,7 +58,7 @@
     ],
     "notes": "Boradcom Kernel 100M\nSN : 4D10",
     "no": 26,
-    "updatedAt": "2026-12-28T08:35:11.457Z",
+    "updatedAt": "2026-12-29T02:30:49.839Z",
     "bootFails": 2
   },
   {
