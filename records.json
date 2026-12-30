@@ -9,6 +9,37 @@
     "linkFails": 1,
     "values": [
       "2026-12-29",
+      "#3",
+      "",
+      "4GB",
+      "52",
+      "52",
+      "1",
+      "Link rate fail",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "notes": "",
+    "bootFails": 0,
+    "id": "d4791021-cfee-49fd-b485-24708e42da2a",
+    "no": 31,
+    "updatedAt": "2026-12-30T08:34:27.638Z"
+  },
+  {
+    "station": 1,
+    "stage": "EVT3",
+    "fw": "261229_0604",
+    "testStatus": "testing",
+    "consoleFails": 0,
+    "pinFails": 0,
+    "linkFails": 1,
+    "values": [
+      "2026-12-29",
       "#349",
       "",
       "4GB",
