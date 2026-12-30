@@ -37,7 +37,7 @@
     "testStatus": "testing",
     "consoleFails": 0,
     "pinFails": 0,
-    "linkFails": 1,
+    "linkFails": 0,
     "values": [
       "2026-12-29",
       "#3",
@@ -46,7 +46,7 @@
       "52",
       "52",
       "1",
-      "Link rate fail",
+      "Pass",
       "N"
     ],
     "ports": [
@@ -59,7 +59,7 @@
     "bootFails": 0,
     "id": "d4791021-cfee-49fd-b485-24708e42da2a",
     "no": 31,
-    "updatedAt": "2026-12-30T08:34:27.638Z"
+    "updatedAt": "2026-12-30T08:34:50.485Z"
   },
   {
     "station": 1,
