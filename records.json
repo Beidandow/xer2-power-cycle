@@ -26,6 +26,37 @@
     ],
     "notes": "",
     "bootFails": 0,
+    "id": "ce9c82d4-e335-4c56-80ba-735db4552c85",
+    "no": 35,
+    "updatedAt": "2026-12-31T02:54:03.353Z"
+  },
+  {
+    "station": 1,
+    "stage": "EVT3",
+    "fw": "261229_0604",
+    "testStatus": "testing",
+    "consoleFails": 0,
+    "pinFails": 0,
+    "linkFails": 0,
+    "values": [
+      "2026-12-29",
+      "#3",
+      "",
+      "4GB",
+      "52",
+      "52",
+      "1",
+      "Pass",
+      "N"
+    ],
+    "ports": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "notes": "",
+    "bootFails": 0,
     "id": "4d95cf0d-4a9c-40fd-8059-a87d160efd09",
     "no": 34,
     "updatedAt": "2026-12-31T02:53:56.815Z"
