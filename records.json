@@ -65,8 +65,8 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261229_0604",
-    "testStatus": "testing",
-    "consoleFails": 0,
+    "testStatus": "completed",
+    "consoleFails": 8,
     "pinFails": 0,
     "linkFails": 0,
     "values": [
@@ -76,8 +76,8 @@
       "4GB",
       "52",
       "52",
-      "1",
-      "Pass",
+      "200",
+      "Console check fail",
       "N"
     ],
     "ports": [
@@ -90,7 +90,7 @@
     "bootFails": 0,
     "id": "d4791021-cfee-49fd-b485-24708e42da2a",
     "no": 31,
-    "updatedAt": "2026-12-30T08:46:01.055Z"
+    "updatedAt": "2026-12-31T02:17:47.457Z"
   },
   {
     "station": 1,
