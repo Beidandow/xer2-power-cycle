@@ -158,7 +158,7 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261229_0604",
-    "testStatus": "paused",
+    "testStatus": "completed",
     "consoleFails": 12,
     "pinFails": 0,
     "linkFails": 0,
@@ -183,7 +183,7 @@
     "notes": "relay board issue",
     "id": "4f7774e5-138c-4c74-93f7-4362c761cd74",
     "no": 28,
-    "updatedAt": "2026-12-29T10:39:45.177Z"
+    "updatedAt": "2026-12-31T02:53:33.709Z"
   },
   {
     "id": "ac4bc546-4218-40bc-809a-429b2355031a",
