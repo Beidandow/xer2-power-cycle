@@ -3,7 +3,7 @@
     "station": 1,
     "stage": "EVT3",
     "fw": "261229_0604",
-    "testStatus": "testing",
+    "testStatus": "completed",
     "consoleFails": 0,
     "pinFails": 0,
     "linkFails": 0,
@@ -14,7 +14,7 @@
       "4GB",
       "52",
       "52",
-      "1",
+      "200",
       "Pass",
       "N"
     ],
@@ -28,7 +28,7 @@
     "bootFails": 0,
     "id": "85afe7cd-dcad-4274-8a0f-5b7aff9c2598",
     "no": 33,
-    "updatedAt": "2026-12-30T09:49:30.966Z"
+    "updatedAt": "2026-12-31T02:17:07.489Z"
   },
   {
     "station": 1,
